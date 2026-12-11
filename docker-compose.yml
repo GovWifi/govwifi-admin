@@ -30,6 +30,7 @@ services:
       DB_NAME: rr_govwifi
       DB_USER: root
       DB_PASS: root
+      LOGGING_API_REF: "GW-3041-sessions-cba-migration"
     depends_on:
       rr_db:
         condition: service_healthy

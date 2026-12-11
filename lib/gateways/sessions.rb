@@ -1,7 +1,6 @@
 module Gateways
   class Sessions
     MAXIMUM_RESULTS_COUNT = 500
-    SESSION_SELECT_ATTRIBUTES = %i[id start username siteIP success ap mac task_id cert_serial].freeze
 
     def self.search(username: nil, ips: nil, success: nil, authentication_method: nil, mac: nil)
       new.search(username:, ips:, success:, authentication_method:, mac:)
@@ -9,7 +8,6 @@ module Gateways
 
     def search(username: nil, ips: nil, success: nil, authentication_method: nil, mac: nil)
       results = Session
-      .select(SESSION_SELECT_ATTRIBUTES)
       .where("start >= ?", 2.weeks.ago)
       .order(id: :desc)
       .limit(MAXIMUM_RESULTS_COUNT)

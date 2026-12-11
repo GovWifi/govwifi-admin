@@ -69,8 +69,12 @@ private
     if log_search_form.ip.present? && current_organisation&.cba_enabled?
       headers << "Authentication Method"
       headers << "Certificate Serial Number"
+      headers << "Certificate Valid Since"
+      headers << "Certificate Expiration"
       columns << logs.map { |log| log.eap_tls? ? "EAP-TLS" : "MSCHAP" }
       columns << logs.map(&:cert_serial)
+      columns << logs.map(&:cert_valid_since)
+      columns << logs.map(&:cert_expiration)
     end
 
     headers << "Access Point"

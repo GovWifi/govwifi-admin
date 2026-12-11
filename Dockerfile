@@ -40,7 +40,7 @@ ENV \
   METRICS_API_ENDPOINT='metricsApiEndpoint' \
   METRICS_API_BEARER_TOKEN='metricsApiBearerToken' \
   LOGGING_API_REPO='https://github.com/GovWifi/govwifi-logging-api.git' \
-  LOGGING_API_REF='master' \
+  LOGGING_API_REF='GW-3041-sessions-cba-migration' \
   MARIADB_TLS_DISABLE_PEER_VERIFICATION=1
 
 WORKDIR /usr/src/app
