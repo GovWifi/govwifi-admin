@@ -1,8 +1,8 @@
 GIT
   remote: https://github.com/GovWifi/govwifi_two_factor_auth.git
-  revision: 3b93665becb1debac0fda8ee45ed61a7be701557
+  revision: 7c611db3d66cd201d091aa27f8469c7eeaa69d6b
   specs:
-    govwifi_two_factor_auth (1.0.4)
+    govwifi_two_factor_auth (1.0.5)
       base64
       benchmark
       bigdecimal

@@ -11,8 +11,8 @@
     "prettier": "^3.9.10"
   },
   "devDependencies": {
-    "stylelint": "^15.11.0",
-    "stylelint-config-gds": "^1.1.1"
+    "stylelint": "^16.26.1",
+    "stylelint-config-gds": "^2.0.0"
   },
   "stylelint": {
     "extends": "stylelint-config-gds/scss",
