@@ -1,0 +1,31 @@
+<% if @items.empty? %>
+  <div class="dashboard-all-clear">
+    <%= helpers.govuk_tag(text: "All clear", colour: "green") %>
+    <p class="govuk-body govuk-!-margin-top-2 govuk-!-margin-bottom-0">
+      No immediate issues found for your organisation.
+    </p>
+  </div>
+<% else %>
+  <ul class="govuk-list dashboard-attention-list">
+    <% @items.each do |item| %>
+      <li class="dashboard-attention-list__item dashboard-attention-list__item--<%= item[:severity] %>">
+        <div class="dashboard-attention-list__body">
+          <div class="dashboard-attention-list__header">
+            <%= helpers.govuk_tag(text: item[:tag_text], colour: item[:tag_colour]) %>
+            <span class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-0">
+              <%= item[:title] %>
+            </span>
+          </div>
+          <p class="govuk-body-s govuk-!-margin-top-1 govuk-!-margin-bottom-0 text-dark-grey">
+            <%= item[:detail] %>
+          </p>
+        </div>
+        <% if item[:action_text].present? && item[:action_href].present? %>
+          <div class="dashboard-attention-list__action">
+            <%= helpers.govuk_link_to(item[:action_text], item[:action_href], no_visited_state: true) %>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

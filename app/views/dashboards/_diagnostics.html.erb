@@ -1,0 +1,26 @@
+<section class="govuk-!-margin-top-7" aria-label="Playground diagnostics">
+  <%= govuk_details(summary_text: "Playground query diagnostics") do %>
+    <%= govuk_summary_list(borders: true) do |summary_list|
+      summary_list.with_row do |row|
+        row.with_key(text: "Admin DB queries")
+        row.with_value(text: "#{@metrics.timings[:admin_db_ms]} ms")
+      end
+      summary_list.with_row do |row|
+        row.with_key(text: "Read replica (Session) queries")
+        row.with_value(text: "#{@metrics.timings[:session_db_ms]} ms")
+      end
+      summary_list.with_row do |row|
+        row.with_key(text: "Effective role")
+        row.with_value(
+          text: @role_context.previewing? ? "#{@role_context.label} (previewing; actual: #{@role_context.actual_label})" : @role_context.label,
+        )
+      end
+      summary_list.with_row do |row|
+        row.with_key(text: "Dataset scope")
+        row.with_value(
+          text: "#{@metrics.locations_count} locations · #{@metrics.ips_count} IPs · #{@metrics.auth_summary_14d.total} sessions (14d) · #{@metrics.memberships.size} memberships",
+        )
+      end
+    end %>
+  <% end %>
+</section>

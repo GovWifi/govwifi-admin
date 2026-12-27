@@ -39,6 +39,7 @@ Rails.application.routes.draw do
     get "sign_out", action: :sign_out_action
   end
 
+  resource :dashboard, only: %i[show]
   resources :ips, only: %i[index destroy]
   resources :certificates, only: %i[index show new create destroy edit update]
   resources :help, only: %i[create new] do

@@ -1,0 +1,38 @@
+<h3 class="govuk-heading-m">Quick actions</h3>
+
+<p class="govuk-body-s text-dark-grey">
+  Showing actions available for your active role (<strong><%= @role_context.label %></strong>).
+</p>
+
+<div class="govuk-button-group">
+  <% if @role_context.can_manage_locations? %>
+    <%= govuk_button_link_to "Add a location", new_location_path %>
+    <%= govuk_button_link_to "Upload multiple locations", bulk_upload_path, secondary: true %>
+    <%= govuk_button_link_to "Download RADIUS keys", download_keys_path, secondary: true %>
+  <% end %>
+  <% if @role_context.can_manage_certificates? %>
+    <%= govuk_button_link_to "Add a certificate", new_certificate_path, secondary: true %>
+  <% end %>
+  <% if @role_context.can_manage_team? %>
+    <%= govuk_button_link_to "Invite a team member", new_users_invitation_path, secondary: true %>
+  <% end %>
+  <%= govuk_button_link_to "Search logs", new_logs_search_path, secondary: !@role_context.view_only? %>
+</div>
+
+<div class="govuk-!-margin-top-6">
+  <%= govuk_summary_list(card: {
+    title: "GovWifi RADIUS servers",
+    actions: [
+      govuk_link_to("Setup guidance", "https://docs.wifi.service.gov.uk/set_up/#step-3-create-a-new-wifi-installation", no_visited_state: true),
+    ],
+  }) do |summary_list|
+    summary_list.with_row do |row|
+      row.with_key(text: "London")
+      row.with_value { radius_ip_list(@metrics.london_radius_ips) }
+    end
+    summary_list.with_row do |row|
+      row.with_key(text: "Dublin")
+      row.with_value { radius_ip_list(@metrics.dublin_radius_ips) }
+    end
+  end %>
+</div>

@@ -4,6 +4,9 @@
     <% if current_organisation.present? %>
       <ul class="govuk-list">
         <li>
+          <%= link_to "Dashboard", dashboard_path, id: "nav-dashboard", class: active_tab(dashboard_path) %>
+        </li>
+        <li>
           <%= link_to "Locations", ips_path, id: "nav-ips", class: active_tab(ips_path) %>
         </li>
         <% if current_organisation.cba_enabled? %>

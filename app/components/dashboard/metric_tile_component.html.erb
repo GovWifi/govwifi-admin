@@ -1,0 +1,23 @@
+<div class="dashboard-metric-tile">
+  <p class="govuk-body-s dashboard-metric-tile__label">
+    <%= @label %>
+  </p>
+  <p class="govuk-heading-xl dashboard-metric-tile__value">
+    <%= @value %>
+  </p>
+  <% if @tag_text.present? %>
+    <p class="govuk-body-s govuk-!-margin-bottom-2">
+      <%= helpers.govuk_tag(text: @tag_text, colour: @tag_colour) %>
+    </p>
+  <% end %>
+  <% if @hint.present? %>
+    <p class="govuk-body-s dashboard-metric-tile__hint">
+      <%= @hint %>
+    </p>
+  <% end %>
+  <% if @href.present? && @link_text.present? %>
+    <p class="govuk-body-s dashboard-metric-tile__action">
+      <%= helpers.govuk_link_to(@link_text, @href, no_visited_state: true) %>
+    </p>
+  <% end %>
+</div>

@@ -1,0 +1,49 @@
+<% content_for :page_title, "Dashboard" %>
+
+<div class="dashboard-playground">
+  <span class="govuk-caption-l"><%= current_organisation.display_name %></span>
+  <div class="dashboard-header">
+    <h1 class="govuk-heading-l govuk-!-margin-bottom-2">Dashboard</h1>
+    <div class="dashboard-header__meta">
+      <%= govuk_tag(text: @role_context.label, colour: dashboard_role_tag_colour(@role_context.effective_role)) %>
+      <span class="govuk-body-s govuk-!-margin-bottom-0 text-dark-grey">
+        <%= govuk_link_to "GovWifi service status", "https://status.wifi.service.gov.uk", no_visited_state: true %>
+      </span>
+    </div>
+  </div>
+
+  <%= render "playground_banner" %>
+
+  <%= render "headline_metrics" %>
+
+  <%= render "attention_needed" %>
+
+  <%= render "setup_checklist" %>
+
+  <section class="govuk-!-margin-top-6" aria-labelledby="dashboard-explore-heading">
+    <h2 class="govuk-heading-m" id="dashboard-explore-heading">Explore organisation metrics</h2>
+    <%= govuk_tabs(title: "Dashboard sections") do |tabs| %>
+      <% tabs.with_tab(label: "Activity", id: "activity") do %>
+        <%= render "activity_tab" %>
+      <% end %>
+
+      <% tabs.with_tab(label: "Locations & IPs", id: "locations-health") do %>
+        <%= render "locations_health_tab" %>
+      <% end %>
+
+      <% tabs.with_tab(label: "Team & governance", id: "team-governance") do %>
+        <%= render "team_governance_tab" %>
+      <% end %>
+
+      <% tabs.with_tab(label: "Certificates", id: "certificates") do %>
+        <%= render "certificates_tab" %>
+      <% end %>
+
+      <% tabs.with_tab(label: "Quick actions & servers", id: "quick-actions") do %>
+        <%= render "quick_actions_tab" %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <%= render "diagnostics" %>
+</div>

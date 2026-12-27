@@ -1,0 +1,37 @@
+<% if @role_context.can_preview_roles? %>
+  <div class="dashboard-playground-bar" role="region" aria-label="Dashboard playground role preview">
+    <div class="dashboard-playground-bar__title">
+      <%= govuk_tag(text: "Playground", colour: "purple") %>
+      <span class="govuk-body-s govuk-!-font-weight-bold govuk-!-margin-bottom-0">
+        Preview dashboard by role:
+      </span>
+    </div>
+    <ul class="govuk-list dashboard-playground-bar__roles">
+      <% @role_context.available_roles.each do |role| %>
+        <li>
+          <% if role[:active] %>
+            <span class="govuk-body-s govuk-!-font-weight-bold dashboard-playground-bar__active-role">
+              <%= role[:label] %>
+            </span>
+          <% else %>
+            <%= govuk_link_to role[:label],
+                              dashboard_path(preview_role: role[:value]),
+                              no_visited_state: true,
+                              class: "govuk-body-s" %>
+          <% end %>
+        </li>
+      <% end %>
+      <% if @role_context.previewing? %>
+        <li>
+          <%= govuk_link_to "Reset to your role (#{@role_context.actual_label})",
+                            dashboard_path,
+                            no_visited_state: true,
+                            class: "govuk-body-s" %>
+        </li>
+      <% end %>
+    </ul>
+    <p class="govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0 text-dark-grey">
+      <%= @role_context.description %>
+    </p>
+  </div>
+<% end %>

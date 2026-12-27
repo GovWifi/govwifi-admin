@@ -73,7 +73,8 @@ protected
 
   def update_active_sidebar_path
     sidebar_paths =
-      [ips_path,
+      [dashboard_path,
+       ips_path,
        certificates_path,
        memberships_path,
        new_organisation_settings_path,
