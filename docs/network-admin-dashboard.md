@@ -2,6 +2,8 @@
 
 Branch: `feature/dashboard`
 
+**Last updated:** started via `make serve-no2fa`
+
 ## 1. Context & Approach
 
 GovWifi Admin currently has no landing dashboard when users sign in (`HomeController#index` redirects directly to `ips_path`, `new_organisation_settings_path`, or `super_admin_organisations_path`).

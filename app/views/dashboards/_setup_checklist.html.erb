@@ -1,12 +1,12 @@
 <section class="govuk-!-margin-top-7" aria-labelledby="dashboard-setup-heading">
-  <% if @metrics.setup_complete? %>
-    <%= govuk_details(summary_text: "Organisation setup complete (#{@metrics.completed_setup_steps_count} of #{@metrics.total_setup_steps_count} steps)") do %>
+  <% if metrics.setup_complete? %>
+    <%= govuk_details(summary_text: "Organisation setup complete (#{metrics.completed_setup_steps_count} of #{metrics.total_setup_steps_count} steps)") do %>
       <%= govuk_task_list(id_prefix: "setup-checklist") do |task_list| %>
-        <% @metrics.setup_steps.each do |step| %>
+        <% metrics.setup_steps.each do |step| %>
           <% task_list.with_item(
                title: step[:title],
-               href: dashboard_setup_step_link(step, @role_context),
-               hint: dashboard_setup_step_hint(step, @metrics),
+               href: dashboard_setup_step_link(step, role_context),
+               hint: dashboard_setup_step_hint(step, metrics),
              ) do |item| %>
             <% item.with_status { dashboard_setup_step_tag(step) } %>
           <% end %>
@@ -19,18 +19,18 @@
         Organisation setup progress
       </h2>
       <span class="govuk-body-s govuk-!-margin-bottom-0 text-dark-grey">
-        <%= @metrics.completed_setup_steps_count %> of <%= @metrics.total_setup_steps_count %> completed
+        <%= metrics.completed_setup_steps_count %> of <%= metrics.total_setup_steps_count %> completed
       </span>
     </div>
     <p class="govuk-body-s text-dark-grey govuk-!-margin-top-1 govuk-!-margin-bottom-3">
       Complete these steps so users at your locations can connect to GovWifi.
     </p>
     <%= govuk_task_list(id_prefix: "setup-checklist") do |task_list| %>
-      <% @metrics.setup_steps.each do |step| %>
+      <% metrics.setup_steps.each do |step| %>
         <% task_list.with_item(
              title: step[:title],
-             href: dashboard_setup_step_link(step, @role_context),
-             hint: dashboard_setup_step_hint(step, @metrics),
+             href: dashboard_setup_step_link(step, role_context),
+             hint: dashboard_setup_step_hint(step, metrics),
            ) do |item| %>
           <% item.with_status { dashboard_setup_step_tag(step) } %>
         <% end %>

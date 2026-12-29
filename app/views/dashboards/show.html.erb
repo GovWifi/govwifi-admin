@@ -1,49 +1,52 @@
 <% content_for :page_title, "Dashboard" %>
+<% role_context = @role_context %>
+<% metrics = @metrics %>
+<% attention_items = @attention_items %>
 
 <div class="dashboard-playground">
   <span class="govuk-caption-l"><%= current_organisation.display_name %></span>
   <div class="dashboard-header">
     <h1 class="govuk-heading-l govuk-!-margin-bottom-2">Dashboard</h1>
     <div class="dashboard-header__meta">
-      <%= govuk_tag(text: @role_context.label, colour: dashboard_role_tag_colour(@role_context.effective_role)) %>
+      <%= govuk_tag(text: role_context.label, colour: dashboard_role_tag_colour(role_context.effective_role)) %>
       <span class="govuk-body-s govuk-!-margin-bottom-0 text-dark-grey">
         <%= govuk_link_to "GovWifi service status", "https://status.wifi.service.gov.uk", no_visited_state: true %>
       </span>
     </div>
   </div>
 
-  <%= render "playground_banner" %>
+  <%= render "playground_banner", role_context: role_context %>
 
-  <%= render "headline_metrics" %>
+  <%= render "headline_metrics", metrics: metrics, role_context: role_context %>
 
-  <%= render "attention_needed" %>
+  <%= render "attention_needed", attention_items: attention_items %>
 
-  <%= render "setup_checklist" %>
+  <%= render "setup_checklist", metrics: metrics, role_context: role_context %>
 
   <section class="govuk-!-margin-top-6" aria-labelledby="dashboard-explore-heading">
     <h2 class="govuk-heading-m" id="dashboard-explore-heading">Explore organisation metrics</h2>
     <%= govuk_tabs(title: "Dashboard sections") do |tabs| %>
       <% tabs.with_tab(label: "Activity", id: "activity") do %>
-        <%= render "activity_tab" %>
+        <%= render "activity_tab", metrics: metrics, role_context: role_context %>
       <% end %>
 
       <% tabs.with_tab(label: "Locations & IPs", id: "locations-health") do %>
-        <%= render "locations_health_tab" %>
+        <%= render "locations_health_tab", metrics: metrics, role_context: role_context %>
       <% end %>
 
       <% tabs.with_tab(label: "Team & governance", id: "team-governance") do %>
-        <%= render "team_governance_tab" %>
+        <%= render "team_governance_tab", metrics: metrics, role_context: role_context %>
       <% end %>
 
       <% tabs.with_tab(label: "Certificates", id: "certificates") do %>
-        <%= render "certificates_tab" %>
+        <%= render "certificates_tab", metrics: metrics, role_context: role_context %>
       <% end %>
 
       <% tabs.with_tab(label: "Quick actions & servers", id: "quick-actions") do %>
-        <%= render "quick_actions_tab" %>
+        <%= render "quick_actions_tab", metrics: metrics, role_context: role_context %>
       <% end %>
     <% end %>
   </section>
 
-  <%= render "diagnostics" %>
+  <%= render "diagnostics", metrics: metrics, role_context: role_context %>
 </div>

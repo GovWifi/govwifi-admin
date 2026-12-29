@@ -22,6 +22,7 @@ describe Dashboard::OrganisationMetrics do
 
       expect(metrics.locations_count).to eq(0)
       expect(metrics.ips_count).to eq(0)
+      expect(metrics.locations_with_ips_but_no_traffic).to be_empty
       expect(metrics.auth_summary_7d.total).to eq(0)
       expect(metrics.auth_summary_7d.success_rate).to be_nil
       expect(metrics.daily_activity_7d.size).to eq(7)
@@ -83,6 +84,9 @@ describe Dashboard::OrganisationMetrics do
       expect(metrics.inactive_ips).to contain_exactly(inactive_ip)
       expect(metrics.unused_ips).to contain_exactly(unused_ip)
       expect(metrics.pending_activation_ips).to contain_exactly(pending_ip)
+
+      # configured_location has an active IP, so it is not flagged.
+      expect(metrics.locations_with_ips_but_no_traffic).to be_empty
     end
 
     it "aggregates authentication windows, unique counts, degraded IPs and failures" do
@@ -103,6 +107,17 @@ describe Dashboard::OrganisationMetrics do
       expect(metrics.degraded_ips_7d.map(&:ip)).to contain_exactly(active_ip)
       expect(metrics.top_locations_7d.first.location).to eq(configured_location)
       expect(metrics.recent_failures.size).to eq(4)
+    end
+
+    context "with a location whose registered IPs have received no recent traffic" do
+      let!(:dead_location) { create(:location, organisation:, address: "Dead Site", postcode: "W1D 3QF") }
+      let!(:stale_ip) { create(:ip, location: dead_location, address: "198.51.100.50", created_at: 40.days.ago) }
+
+      it "flags the location, but not a location whose only IP is still pending" do
+        metrics = described_class.new(organisation:, now:)
+
+        expect(metrics.locations_with_ips_but_no_traffic).to contain_exactly(dead_location)
+      end
     end
 
     it "classifies team, governance, and certificate health accurately" do

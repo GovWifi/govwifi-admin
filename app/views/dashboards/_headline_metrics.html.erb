@@ -4,107 +4,121 @@
   <div class="dashboard-metrics-grid">
     <%= render Dashboard::MetricTileComponent.new(
       label: "Authentication requests (7 days)",
-      value: number_with_delimiter(@metrics.auth_summary_7d.total),
-      tag_text: @metrics.auth_summary_7d.success_rate ? "#{@metrics.auth_summary_7d.success_rate}% success" : "No traffic",
-      tag_colour: if @metrics.auth_summary_7d.success_rate.nil?
+      value: number_with_delimiter(metrics.auth_summary_7d.total),
+      tag_text: metrics.auth_summary_7d.success_rate ? "#{metrics.auth_summary_7d.success_rate}% success" : "No traffic",
+      tag_colour: if metrics.auth_summary_7d.success_rate.nil?
                     "grey"
-                  elsif @metrics.auth_summary_7d.success_rate >= 95
+                  elsif metrics.auth_summary_7d.success_rate >= 95
                     "green"
-                  elsif @metrics.auth_summary_7d.success_rate >= 80
+                  elsif metrics.auth_summary_7d.success_rate >= 80
                     "yellow"
                   else
                     "red"
                   end,
-      hint: "#{number_with_delimiter(@metrics.auth_summary_24h.total)} in last 24h · #{number_with_delimiter(@metrics.unique_devices_7d)} unique devices",
+      hint: "#{number_with_delimiter(metrics.auth_summary_24h.total)} in last 24h · #{number_with_delimiter(metrics.unique_devices_7d)} unique devices",
       href: new_logs_search_path,
       link_text: "Search authentication logs",
     ) %>
 
     <%= render Dashboard::MetricTileComponent.new(
       label: "Locations",
-      value: number_with_delimiter(@metrics.locations_count),
-      tag_text: if @metrics.locations_count.zero?
+      value: number_with_delimiter(metrics.locations_count),
+      tag_text: if metrics.locations_count.zero?
                   "None added"
-                elsif @metrics.locations_without_ips.any?
-                  "#{@metrics.locations_without_ips.size} without IPs"
+                elsif metrics.locations_without_ips.any?
+                  "#{metrics.locations_without_ips.size} without IPs"
                 else
                   "All have IPs"
                 end,
-      tag_colour: if @metrics.locations_count.zero?
+      tag_colour: if metrics.locations_count.zero?
                     "grey"
-                  elsif @metrics.locations_without_ips.any?
+                  elsif metrics.locations_without_ips.any?
                     "yellow"
                   else
                     "green"
                   end,
-      hint: "#{@metrics.locations_with_ips_count} with IPs · #{@metrics.recent_locations.size} added in last 30 days",
+      hint: "#{metrics.locations_with_ips_count} with IPs · #{metrics.recent_locations.size} added in last 30 days",
       href: ips_path,
-      link_text: @role_context.can_manage_locations? ? "Manage locations" : "View locations",
+      link_text: role_context.can_manage_locations? ? "Manage locations" : "View locations",
+    ) %>
+
+    <%= render Dashboard::MetricTileComponent.new(
+      label: "Locations with IPs but no traffic",
+      value: number_with_delimiter(metrics.locations_with_ips_but_no_traffic.size),
+      tag_text: if metrics.locations_with_ips_but_no_traffic.empty?
+                  "None"
+                else
+                  "#{metrics.locations_with_ips_but_no_traffic.size} without traffic"
+                end,
+      tag_colour: metrics.locations_with_ips_but_no_traffic.empty? ? "green" : "yellow",
+      hint: "#{metrics.locations_with_ips_count} locations with IPs · #{metrics.locations_with_ips_but_no_traffic.size} without traffic",
+      href: ips_path,
+      link_text: role_context.can_manage_locations? ? "Manage locations" : "View locations",
     ) %>
 
     <%= render Dashboard::MetricTileComponent.new(
       label: "Authenticator IPs",
-      value: number_with_delimiter(@metrics.ips_count),
-      tag_text: if @metrics.ips_count.zero?
+      value: number_with_delimiter(metrics.ips_count),
+      tag_text: if metrics.ips_count.zero?
                   "None registered"
-                elsif @metrics.active_ips.any?
-                  "#{@metrics.active_ips.size} receiving traffic"
+                elsif metrics.active_ips.any?
+                  "#{metrics.active_ips.size} receiving traffic"
                 else
                   "No recent traffic"
                 end,
-      tag_colour: if @metrics.ips_count.zero?
+      tag_colour: if metrics.ips_count.zero?
                     "grey"
-                  elsif @metrics.active_ips.any?
+                  elsif metrics.active_ips.any?
                     "green"
                   else
                     "yellow"
                   end,
-      hint: "#{@metrics.pending_activation_ips.size} pending 6am · #{@metrics.inactive_ips.size} inactive · #{@metrics.unused_ips.size} never used",
+      hint: "#{metrics.pending_activation_ips.size} pending 6am · #{metrics.inactive_ips.size} inactive · #{metrics.unused_ips.size} never used",
       href: ips_path,
-      link_text: @role_context.can_manage_locations? ? "Manage IP addresses" : "View IP addresses",
+      link_text: role_context.can_manage_locations? ? "Manage IP addresses" : "View IP addresses",
     ) %>
 
     <%= render Dashboard::MetricTileComponent.new(
       label: "Team members",
-      value: number_with_delimiter(@metrics.confirmed_memberships.size),
-      tag_text: if !@metrics.meets_confirmed_admin_minimum?
+      value: number_with_delimiter(metrics.confirmed_memberships.size),
+      tag_text: if !metrics.meets_confirmed_admin_minimum?
                   "Below 2 admins"
-                elsif @metrics.pending_memberships.any?
-                  "#{@metrics.pending_memberships.size} invited"
+                elsif metrics.pending_memberships.any?
+                  "#{metrics.pending_memberships.size} invited"
                 else
                   "Compliant"
                 end,
-      tag_colour: if !@metrics.meets_confirmed_admin_minimum?
+      tag_colour: if !metrics.meets_confirmed_admin_minimum?
                     "red"
-                  elsif @metrics.pending_memberships.any?
+                  elsif metrics.pending_memberships.any?
                     "blue"
                   else
                     "green"
                   end,
-      hint: "#{@metrics.confirmed_administrators.size} confirmed admins · #{@metrics.location_managers.size} location managers · #{@metrics.view_only_members.size} view only",
+      hint: "#{metrics.confirmed_administrators.size} confirmed admins · #{metrics.location_managers.size} location managers · #{metrics.view_only_members.size} view only",
       href: memberships_path,
-      link_text: @role_context.can_manage_team? ? "Manage team members" : "View team members",
+      link_text: role_context.can_manage_team? ? "Manage team members" : "View team members",
     ) %>
   </div>
 
-  <% if @metrics.cba_enabled? %>
+  <% if metrics.cba_enabled? %>
     <div class="dashboard-cba-strip govuk-!-margin-top-4">
       <div class="dashboard-cba-strip__content">
         <span class="govuk-body-s govuk-!-font-weight-bold govuk-!-margin-bottom-0">
           Certificate-Based Authentication (CBA):
         </span>
-        <%= govuk_tag(text: "#{@metrics.valid_certificates.size} valid", colour: @metrics.valid_certificates.any? ? "green" : "grey") %>
-        <% if @metrics.expiring_soon_certificates.any? %>
-          <%= govuk_tag(text: "#{@metrics.expiring_soon_certificates.size} expiring soon", colour: "orange") %>
+        <%= govuk_tag(text: "#{metrics.valid_certificates.size} valid", colour: metrics.valid_certificates.any? ? "green" : "grey") %>
+        <% if metrics.expiring_soon_certificates.any? %>
+          <%= govuk_tag(text: "#{metrics.expiring_soon_certificates.size} expiring soon", colour: "orange") %>
         <% end %>
-        <% if @metrics.expired_certificates.any? %>
-          <%= govuk_tag(text: "#{@metrics.expired_certificates.size} expired", colour: "red") %>
+        <% if metrics.expired_certificates.any? %>
+          <%= govuk_tag(text: "#{metrics.expired_certificates.size} expired", colour: "red") %>
         <% end %>
-        <% if @metrics.pending_certificates.any? %>
-          <%= govuk_tag(text: "#{@metrics.pending_certificates.size} active 6am tomorrow", colour: "blue") %>
+        <% if metrics.pending_certificates.any? %>
+          <%= govuk_tag(text: "#{metrics.pending_certificates.size} active 6am tomorrow", colour: "blue") %>
         <% end %>
       </div>
-      <% if @role_context.can_manage_certificates? %>
+      <% if role_context.can_manage_certificates? %>
         <%= govuk_link_to "Manage certificates", certificates_path, no_visited_state: true, class: "govuk-body-s govuk-!-margin-bottom-0" %>
       <% end %>
     </div>

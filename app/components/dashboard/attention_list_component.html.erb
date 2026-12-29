@@ -8,7 +8,8 @@
 <% else %>
   <ul class="govuk-list dashboard-attention-list">
     <% @items.each do |item| %>
-      <li class="dashboard-attention-list__item dashboard-attention-list__item--<%= item[:severity] %>">
+      <% item_class = "dashboard-attention-list__item" + (item[:severity] ? "-#{item[:severity]}" : "") %>
+      <li class="<%= item_class %>">
         <div class="dashboard-attention-list__body">
           <div class="dashboard-attention-list__header">
             <%= helpers.govuk_tag(text: item[:tag_text], colour: item[:tag_colour]) %>

@@ -93,6 +93,15 @@ module Dashboard
       @locations_without_ips ||= @locations.select { |loc| loc.ips.empty? }
     end
 
+    # Locations that have at least one (available) authenticator IP registered,
+    # but none of those IPs have received authentication traffic in the active window.
+    def locations_with_ips_but_no_traffic
+      @locations_with_ips_but_no_traffic ||= @locations.select do |location|
+        available = location.ips.select(&:available?)
+        available.any? && available.none? { |ip| @active_ip_addresses.include?(ip.address) }
+      end
+    end
+
     def recent_locations
       cutoff = @now - 30.days
       @recent_locations ||= @locations.select { |loc| loc.created_at && loc.created_at >= cutoff }

@@ -1,6 +1,6 @@
 <h3 class="govuk-heading-m">Authentication activity</h3>
 
-<% if @metrics.ips_count.zero? %>
+<% if metrics.ips_count.zero? %>
   <%= govuk_inset_text(text: "Register at least one location and IP address to see RADIUS authentication activity.") %>
 <% else %>
   <div class="table-scrollable">
@@ -18,9 +18,9 @@
       end
       table.with_body do |body|
         [
-          ["Last 24 hours", @metrics.auth_summary_24h],
-          ["Last 7 days", @metrics.auth_summary_7d],
-          ["Last 14 days", @metrics.auth_summary_14d],
+          ["Last 24 hours", metrics.auth_summary_24h],
+          ["Last 7 days", metrics.auth_summary_7d],
+          ["Last 14 days", metrics.auth_summary_14d],
         ].each do |label, summary|
           body.with_row do |row|
             row.with_cell(header: true, text: label)
@@ -41,17 +41,17 @@
   <%= govuk_summary_list(card: { title: "Reach (last 7 days)" }) do |summary_list|
     summary_list.with_row do |row|
       row.with_key(text: "Unique usernames (MSCHAP)")
-      row.with_value(text: number_with_delimiter(@metrics.unique_users_7d))
+      row.with_value(text: number_with_delimiter(metrics.unique_users_7d))
     end
     summary_list.with_row do |row|
       row.with_key(text: "Unique devices (MAC addresses)")
-      row.with_value(text: number_with_delimiter(@metrics.unique_devices_7d))
+      row.with_value(text: number_with_delimiter(metrics.unique_devices_7d))
     end
-    if @metrics.cba_enabled?
+    if metrics.cba_enabled?
       summary_list.with_row do |row|
         row.with_key(text: "EAP-TLS share")
         row.with_value(
-          text: @metrics.auth_summary_7d.eap_tls_rate ? "#{@metrics.auth_summary_7d.eap_tls_rate}% of requests" : "No traffic",
+          text: metrics.auth_summary_7d.eap_tls_rate ? "#{metrics.auth_summary_7d.eap_tls_rate}% of requests" : "No traffic",
         )
       end
     end
@@ -70,7 +70,7 @@
         end
       end
       table.with_body do |body|
-        @metrics.daily_activity_7d.each do |day|
+        metrics.daily_activity_7d.each do |day|
           body.with_row do |row|
             row.with_cell(header: true, text: day.date.strftime("%a %-d %b"))
             row.with_cell(text: number_with_delimiter(day.total), numeric: true)
@@ -83,7 +83,7 @@
     end %>
   </div>
 
-  <% if @metrics.top_locations_7d.any? %>
+  <% if metrics.top_locations_7d.any? %>
     <div class="table-scrollable govuk-!-margin-top-6">
       <%= govuk_table do |table|
         table.with_caption(size: "s", text: "Busiest locations (last 7 days)")
@@ -97,7 +97,7 @@
           end
         end
         table.with_body do |body|
-          @metrics.top_locations_7d.each do |entry|
+          metrics.top_locations_7d.each do |entry|
             body.with_row do |row|
               row.with_cell(header: true, text: entry.location.full_address)
               row.with_cell(text: number_with_delimiter(entry.total), numeric: true)
@@ -111,7 +111,7 @@
     </div>
   <% end %>
 
-  <% if @metrics.degraded_ips_7d.any? %>
+  <% if metrics.degraded_ips_7d.any? %>
     <div class="table-scrollable govuk-!-margin-top-6">
       <%= govuk_table do |table|
         table.with_caption(
@@ -128,7 +128,7 @@
           end
         end
         table.with_body do |body|
-          @metrics.degraded_ips_7d.each do |entry|
+          metrics.degraded_ips_7d.each do |entry|
             body.with_row do |row|
               row.with_cell(header: true, text: format_ip(entry.ip.address))
               row.with_cell(text: entry.location.address)
@@ -144,7 +144,7 @@
 
   <div class="govuk-!-margin-top-6">
     <h4 class="govuk-heading-s">Recent failed authentication attempts (last 7 days)</h4>
-    <% if @metrics.recent_failures.empty? %>
+    <% if metrics.recent_failures.empty? %>
       <p class="govuk-body-s text-dark-grey">No failed authentication attempts recorded in the last 7 days.</p>
     <% else %>
       <div class="table-scrollable">
@@ -159,8 +159,8 @@
             end
           end
           table.with_body do |body|
-            @metrics.recent_failures.each do |session|
-              location = @metrics.location_for_ip(session.siteIP)
+            metrics.recent_failures.each do |session|
+              location = metrics.location_for_ip(session.siteIP)
               body.with_row do |row|
                 row.with_cell(text: session.start&.to_fs(:no_timezone) || "-")
                 row.with_cell do

@@ -3,14 +3,14 @@
 <%= govuk_summary_list(card: {
   title: "IP status breakdown",
   actions: [
-    govuk_link_to(@role_context.can_manage_locations? ? "Manage locations" : "View locations", ips_path, no_visited_state: true),
+    govuk_link_to(role_context.can_manage_locations? ? "Manage locations" : "View locations", ips_path, no_visited_state: true),
   ],
 }) do |summary_list|
   summary_list.with_row do |row|
     row.with_key(text: "Receiving traffic (last #{Dashboard::OrganisationMetrics::INACTIVE_IP_DAYS} days)")
     row.with_value do
       safe_join([
-        content_tag(:span, @metrics.active_ips.size, class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        content_tag(:span, metrics.active_ips.size, class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
         dashboard_ip_status_tag(:active),
       ])
     end
@@ -19,7 +19,7 @@
     row.with_key(text: "Pending 6am activation")
     row.with_value do
       safe_join([
-        content_tag(:span, @metrics.pending_activation_ips.size, class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        content_tag(:span, metrics.pending_activation_ips.size, class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
         dashboard_ip_status_tag(:pending),
       ])
     end
@@ -28,7 +28,7 @@
     row.with_key(text: "No traffic in last #{Dashboard::OrganisationMetrics::INACTIVE_IP_DAYS} days")
     row.with_value do
       safe_join([
-        content_tag(:span, @metrics.inactive_ips.size, class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        content_tag(:span, metrics.inactive_ips.size, class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
         dashboard_ip_status_tag(:inactive),
       ])
     end
@@ -37,32 +37,32 @@
     row.with_key(text: "Never received traffic")
     row.with_value do
       safe_join([
-        content_tag(:span, @metrics.unused_ips.size, class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        content_tag(:span, metrics.unused_ips.size, class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
         dashboard_ip_status_tag(:unused),
       ])
     end
   end
 end %>
 
-<% if @metrics.locations_without_ips.any? %>
+<% if metrics.locations_without_ips.any? %>
   <div class="table-scrollable govuk-!-margin-top-6">
     <%= govuk_table do |table|
-      table.with_caption(size: "s", text: "Locations with no IP addresses (#{@metrics.locations_without_ips.size})")
+      table.with_caption(size: "s", text: "Locations with no IP addresses (#{metrics.locations_without_ips.size})")
       table.with_head do |head|
         head.with_row do |row|
           row.with_cell(text: "Location")
           row.with_cell(text: "Postcode")
-          if @role_context.can_manage_locations?
+          if role_context.can_manage_locations?
             row.with_cell(text: "Action")
           end
         end
       end
       table.with_body do |body|
-        @metrics.locations_without_ips.first(10).each do |location|
+        metrics.locations_without_ips.first(10).each do |location|
           body.with_row do |row|
             row.with_cell(header: true, text: location.address)
             row.with_cell(text: location.postcode)
-            if @role_context.can_manage_locations?
+            if role_context.can_manage_locations?
               row.with_cell(
                 text: govuk_link_to(
                   "Add IPs",
@@ -77,18 +77,18 @@ end %>
       end
     end %>
   </div>
-  <% if @metrics.locations_without_ips.size > 10 %>
+  <% if metrics.locations_without_ips.size > 10 %>
     <p class="govuk-body-s text-dark-grey">
-      Showing 10 of <%= @metrics.locations_without_ips.size %> locations without IPs.
+      Showing 10 of <%= metrics.locations_without_ips.size %> locations without IPs.
       <%= govuk_link_to "View all locations", ips_path, no_visited_state: true %>
     </p>
   <% end %>
 <% end %>
 
-<% if @metrics.ips_needing_attention.any? %>
+<% if metrics.ips_needing_attention.any? %>
   <div class="table-scrollable govuk-!-margin-top-6">
     <%= govuk_table do |table|
-      table.with_caption(size: "s", text: "Pending, inactive, or unused IP addresses (#{@metrics.ips_needing_attention.size})")
+      table.with_caption(size: "s", text: "Pending, inactive, or unused IP addresses (#{metrics.ips_needing_attention.size})")
       table.with_head do |head|
         head.with_row do |row|
           row.with_cell(text: "IP address")
@@ -98,23 +98,23 @@ end %>
         end
       end
       table.with_body do |body|
-        @metrics.ips_needing_attention.first(15).each do |ip|
+        metrics.ips_needing_attention.first(15).each do |ip|
           body.with_row do |row|
             row.with_cell(header: true, text: format_ip(ip.address))
             row.with_cell(text: ip.location.full_address)
-            row.with_cell(text: dashboard_ip_status_tag(@metrics.ip_status(ip)))
+            row.with_cell(text: dashboard_ip_status_tag(metrics.ip_status(ip)))
             row.with_cell(text: ip.created_at.strftime("%-d %b %Y"))
           end
         end
       end
     end %>
   </div>
-  <% if @metrics.ips_needing_attention.size > 15 %>
+  <% if metrics.ips_needing_attention.size > 15 %>
     <p class="govuk-body-s text-dark-grey">
-      Showing 15 of <%= @metrics.ips_needing_attention.size %> IP addresses.
+      Showing 15 of <%= metrics.ips_needing_attention.size %> IP addresses.
       <%= govuk_link_to "View all locations and IPs", ips_path, no_visited_state: true %>
     </p>
   <% end %>
-<% elsif @metrics.ips_count.positive? %>
+<% elsif metrics.ips_count.positive? %>
   <%= govuk_inset_text(text: "All registered IP addresses are active and receiving traffic.") %>
 <% end %>
