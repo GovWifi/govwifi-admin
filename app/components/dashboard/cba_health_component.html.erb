@@ -1,0 +1,46 @@
+<h2 class="govuk-heading-m">Certificate-Based Authentication (CBA)</h2>
+
+<p class="govuk-body-l"><%= enabled_count %> organisations have CBA enabled.</p>
+
+<% if valid_count.positive? %>
+  <%= render_cba_tag("Valid", "green") %>
+  <%= render_cba_tag(chip_count_label(valid_count), "green") %>
+<% end %>
+
+<% if expiring_soon_count.positive? %>
+  <%= render_cba_tag("Expiring soon", "orange") %>
+  <%= render_cba_tag(chip_count_label(expiring_soon_count), "orange") %>
+<% end %>
+
+<% if expired_count.positive? %>
+  <%= render_cba_tag("Expired", "red") %>
+  <%= render_cba_tag(chip_count_label(expired_count), "red") %>
+<% end %>
+
+<% if orphaned_count.positive? %>
+  <%= render_cba_tag("Missing parent org", "red") %>
+  <%= render_cba_tag(chip_count_label(orphaned_count), "red") %>
+<% end %>
+
+<% if pending_count.positive? %>
+  <%= render_cba_tag("Pending activation", "blue") %>
+  <%= render_cba_tag(chip_count_label(pending_count), "blue") %>
+<% end %>
+
+<% if any_issues? %>
+  <div class="govuk-inset-text govuk-!-margin-top-4">
+    <%= any_issues? ? "Action required — expired or orphaned certificates detected." : "No critical issues." %>
+  </div>
+<% elsif any_warnings? %>
+  <div class="govuk-inset-text govuk-!-margin-top-4">
+    Some certificates require attention.
+  </div>
+<% else %>
+  <%= render_cba_tag("All certificates valid.", "green") %>
+<% end %>
+
+<% if @link_href.present? && @link_text.present? %>
+  <p class="govuk-body-s">
+    <%= helpers.govuk_link_to(@link_text, @link_href, no_visited_state: @link_no_visited) %>
+  </p>
+<% end %>
