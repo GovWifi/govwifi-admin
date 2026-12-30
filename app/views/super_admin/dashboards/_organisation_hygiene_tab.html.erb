@@ -1,0 +1,222 @@
+<h3 class="govuk-heading-m">Organisation hygiene &amp; governance</h3>
+
+<%= govuk_summary_list(card: {
+  title: "Governance & compliance summary",
+  actions: [
+    govuk_link_to("View all organisations", super_admin_organisations_path, no_visited_state: true),
+  ],
+}) do |summary_list|
+  summary_list.with_row do |row|
+    row.with_key(text: "Current MOU signed (v#{sprintf('%.1f', Mou.latest_known_version)})")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.organisations_with_current_mou.size), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        govuk_tag(
+          text: metrics.organisations_with_current_mou.any? ? "Compliant" : "None",
+          colour: metrics.organisations_with_current_mou.any? ? "green" : "grey",
+        ),
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "No signed MOU")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.organisations_with_no_signed_mou.size), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        if metrics.organisations_with_no_signed_mou.any?
+          govuk_tag(text: "Action needed", colour: "red")
+        else
+          govuk_tag(text: "All clear", colour: "green")
+        end,
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Outdated or re-sign required MOU")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.organisations_with_outdated_mou.size), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        if metrics.organisations_with_outdated_mou.any?
+          govuk_tag(text: "Re-sign needed", colour: "orange")
+        else
+          govuk_tag(text: "None", colour: "grey")
+        end,
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Pending MOU nominations")
+    row.with_value(text: number_with_delimiter(metrics.pending_nominations_count))
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Fewer than 2 confirmed administrators")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.organisations_with_fewer_than_two_admins.size), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        if metrics.organisations_with_fewer_than_two_admins.any?
+          govuk_tag(text: "#{metrics.organisations_with_zero_admins.size} zero · #{metrics.organisations_with_one_admin.size} single", colour: "red")
+        else
+          govuk_tag(text: "All compliant", colour: "green")
+        end,
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "No active administrator (#{SuperAdmin::DashboardMetrics::NO_ACTIVE_ADMIN_DAYS}+ days)")
+    row.with_value(text: number_with_delimiter(metrics.organisations_with_no_active_admins.size))
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Organisations with dormant administrators (#{SuperAdmin::DashboardMetrics::DORMANT_ADMIN_DAYS}+ days)")
+    row.with_value(text: "#{number_with_delimiter(metrics.organisations_with_dormant_admins.size)} (#{pluralize(metrics.dormant_administrators_count, 'dormant admin')})")
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Onboarding stalled (0 locations / locations with 0 IPs)")
+    row.with_value(text: "#{number_with_delimiter(metrics.organisations_without_locations.size)} without locations · #{number_with_delimiter(metrics.organisations_with_locations_but_no_ips.size)} without IPs")
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Missing physical address details")
+    row.with_value(text: "#{pluralize(metrics.organisations_with_no_physical_address.size, 'organisation')} (#{pluralize(metrics.locations_missing_physical_address.size, 'location')})")
+  end
+end %>
+
+<% if metrics.organisations_with_no_signed_mou.any? %>
+  <div class="table-scrollable govuk-!-margin-top-6">
+    <%= govuk_table do |table|
+      table.with_caption(size: "s", text: "Organisations with no signed MOU (#{metrics.organisations_with_no_signed_mou.size})")
+      table.with_head do |head|
+        head.with_row do |row|
+          row.with_cell(text: "Organisation")
+          row.with_cell(text: "Status")
+          row.with_cell(text: "Locations", numeric: true)
+          row.with_cell(text: "IPs", numeric: true)
+          row.with_cell(text: "Confirmed admins", numeric: true)
+          row.with_cell(text: "Created")
+        end
+      end
+      table.with_body do |body|
+        metrics.organisations_with_no_signed_mou.first(15).each do |summary|
+          org = summary.organisation
+          body.with_row do |row|
+            row.with_cell(header: true, text: govuk_link_to(org.display_name, super_admin_organisation_path(org), no_visited_state: true))
+            row.with_cell(text: super_admin_mou_status_tag(summary))
+            row.with_cell(text: number_with_delimiter(summary.locations_count), numeric: true)
+            row.with_cell(text: number_with_delimiter(summary.ips_count), numeric: true)
+            row.with_cell(text: number_with_delimiter(summary.confirmed_admins_count), numeric: true)
+            row.with_cell(text: org.created_at.strftime("%-d %b %Y"))
+          end
+        end
+      end
+    end %>
+  </div>
+  <% if metrics.organisations_with_no_signed_mou.size > 15 %>
+    <p class="govuk-body-s text-dark-grey">
+      Showing 15 of <%= number_with_delimiter(metrics.organisations_with_no_signed_mou.size) %> organisations with no signed MOU.
+      <%= govuk_link_to "View all organisations sorted by MOU", super_admin_organisations_path(sort: "latest_mou_created_at", direction: "asc"), no_visited_state: true %>
+    </p>
+  <% end %>
+<% end %>
+
+<% if metrics.organisations_with_outdated_mou.any? %>
+  <div class="table-scrollable govuk-!-margin-top-6">
+    <%= govuk_table do |table|
+      table.with_caption(size: "s", text: "Organisations requiring an MOU re-sign (#{metrics.organisations_with_outdated_mou.size})")
+      table.with_head do |head|
+        head.with_row do |row|
+          row.with_cell(text: "Organisation")
+          row.with_cell(text: "MOU status")
+          row.with_cell(text: "Signed on")
+          row.with_cell(text: "Locations", numeric: true)
+          row.with_cell(text: "IPs", numeric: true)
+        end
+      end
+      table.with_body do |body|
+        metrics.organisations_with_outdated_mou.first(15).each do |summary|
+          org = summary.organisation
+          body.with_row do |row|
+            row.with_cell(header: true, text: govuk_link_to(org.display_name, super_admin_organisation_path(org), no_visited_state: true))
+            row.with_cell(text: super_admin_mou_status_tag(summary))
+            row.with_cell(text: summary.latest_mou.formatted_date)
+            row.with_cell(text: number_with_delimiter(summary.locations_count), numeric: true)
+            row.with_cell(text: number_with_delimiter(summary.ips_count), numeric: true)
+          end
+        end
+      end
+    end %>
+  </div>
+<% end %>
+
+<% if metrics.organisations_with_fewer_than_two_admins.any? %>
+  <div class="table-scrollable govuk-!-margin-top-6">
+    <%= govuk_table do |table|
+      table.with_caption(size: "s", text: "Organisations with fewer than 2 confirmed administrators (#{metrics.organisations_with_fewer_than_two_admins.size})")
+      table.with_head do |head|
+        head.with_row do |row|
+          row.with_cell(text: "Organisation")
+          row.with_cell(text: "Confirmed admins")
+          row.with_cell(text: "Pending invites", numeric: true)
+          row.with_cell(text: "Locations / IPs", numeric: true)
+          row.with_cell(text: "Last admin sign-in")
+        end
+      end
+      table.with_body do |body|
+        metrics.organisations_with_fewer_than_two_admins.first(15).each do |summary|
+          org = summary.organisation
+          body.with_row do |row|
+            row.with_cell(header: true, text: govuk_link_to(org.display_name, super_admin_organisation_path(org), no_visited_state: true))
+            row.with_cell(
+              text: govuk_tag(
+                text: "#{summary.confirmed_admins_count} of 2",
+                colour: summary.zero_admins? ? "red" : "orange",
+              ),
+            )
+            row.with_cell(text: number_with_delimiter(summary.invited_admins_count), numeric: true)
+            row.with_cell(text: "#{summary.locations_count} / #{summary.ips_count}", numeric: true)
+            row.with_cell(text: summary.last_admin_sign_in_at ? summary.last_admin_sign_in_at.strftime("%-d %b %Y") : "Never")
+          end
+        end
+      end
+    end %>
+  </div>
+  <% if metrics.organisations_with_fewer_than_two_admins.size > 15 %>
+    <p class="govuk-body-s text-dark-grey">
+      Showing 15 of <%= number_with_delimiter(metrics.organisations_with_fewer_than_two_admins.size) %> organisations with fewer than 2 confirmed administrators.
+      <%= govuk_link_to "View all organisations", super_admin_organisations_path, no_visited_state: true %>
+    </p>
+  <% end %>
+<% end %>
+
+<% if metrics.organisations_with_dormant_admins.any? %>
+  <div class="table-scrollable govuk-!-margin-top-6">
+    <%= govuk_table do |table|
+      table.with_caption(
+        size: "s",
+        text: "Organisations with dormant administrators (no sign-in in #{SuperAdmin::DashboardMetrics::DORMANT_ADMIN_DAYS}+ days)",
+      )
+      table.with_head do |head|
+        head.with_row do |row|
+          row.with_cell(text: "Organisation")
+          row.with_cell(text: "Dormant / Confirmed admins", numeric: true)
+          row.with_cell(text: "Most recent admin sign-in")
+        end
+      end
+      table.with_body do |body|
+        metrics.organisations_with_dormant_admins.first(15).each do |summary|
+          org = summary.organisation
+          body.with_row do |row|
+            row.with_cell(header: true, text: govuk_link_to(org.display_name, super_admin_organisation_path(org), no_visited_state: true))
+            row.with_cell(text: "#{summary.dormant_admins_count} / #{summary.confirmed_admins_count}", numeric: true)
+            row.with_cell(text: summary.last_admin_sign_in_at ? summary.last_admin_sign_in_at.strftime("%-d %b %Y") : "Never")
+          end
+        end
+      end
+    end %>
+  </div>
+<% end %>

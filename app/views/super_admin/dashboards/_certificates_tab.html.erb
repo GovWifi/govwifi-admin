@@ -1,0 +1,117 @@
+<h3 class="govuk-heading-m">Certificates (CBA)</h3>
+
+<%= govuk_summary_list(card: {
+  title: "Platform certificate health summary",
+  actions: [
+    govuk_link_to("View CBA organisations", super_admin_organisations_path(sort: "cba_enabled", direction: "desc"), no_visited_state: true),
+  ],
+}) do |summary_list|
+  summary_list.with_row do |row|
+    row.with_key(text: "CBA-enabled organisations")
+    row.with_value(
+      text: "#{number_with_delimiter(metrics.cba_enabled_organisations_count)} of #{number_with_delimiter(metrics.organisations_count)} (#{number_with_delimiter(metrics.cba_in_use_organisations_count)} with certificates uploaded)",
+    )
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Total uploaded certificates")
+    row.with_value(text: number_with_delimiter(metrics.certificates_count))
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Valid")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.valid_certificates.size), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        govuk_tag(text: "Valid", colour: metrics.valid_certificates.any? ? "green" : "grey"),
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Expiring within #{SuperAdmin::DashboardMetrics::CERT_EXPIRING_SOON_DAYS} days")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.expiring_soon_certificates.size), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        if metrics.expiring_urgent_certificates.any?
+          govuk_tag(text: "#{metrics.expiring_urgent_certificates.size} within #{SuperAdmin::DashboardMetrics::CERT_EXPIRING_URGENT_DAYS} days", colour: "red")
+        elsif metrics.expiring_soon_certificates.any?
+          govuk_tag(text: "Rotate soon", colour: "orange")
+        else
+          govuk_tag(text: "None", colour: "grey")
+        end,
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Expired")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.expired_certificates.size), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        if metrics.expired_certificates.any?
+          govuk_tag(text: "Action needed", colour: "red")
+        else
+          govuk_tag(text: "None", colour: "grey")
+        end,
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Not yet valid")
+    row.with_value(text: number_with_delimiter(metrics.not_yet_valid_certificates.size))
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Missing parent chain (orphaned intermediates)")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.orphaned_certificates.size), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        if metrics.orphaned_certificates.any?
+          govuk_tag(text: "Chain issue", colour: "orange")
+        else
+          govuk_tag(text: "None", colour: "grey")
+        end,
+      ])
+    end
+  end
+end %>
+
+<% if metrics.certificates.empty? %>
+  <%= govuk_inset_text(text: "No certificates have been uploaded by any organisation yet.") %>
+<% else %>
+  <div class="table-scrollable govuk-!-margin-top-6">
+    <%= govuk_table do |table|
+      table.with_caption(size: "s", text: "Uploaded certificates across all organisations (soonest expiry first)")
+      table.with_head do |head|
+        head.with_row do |row|
+          row.with_cell(text: "Certificate")
+          row.with_cell(text: "Organisation")
+          row.with_cell(text: "Type")
+          row.with_cell(text: "Status")
+          row.with_cell(text: "Expires")
+        end
+      end
+      table.with_body do |body|
+        metrics.certificates.first(20).each do |certificate|
+          organisation = metrics.organisation_for_certificate(certificate)
+          body.with_row do |row|
+            row.with_cell(header: true, text: certificate.name)
+            row.with_cell(
+              text: organisation ? govuk_link_to(organisation.display_name, super_admin_organisation_path(organisation), no_visited_state: true) : "Unknown",
+            )
+            row.with_cell(text: certificate.root_cert? ? "Root CA" : "Intermediate")
+            row.with_cell(text: super_admin_certificate_status_tag(certificate, metrics))
+            row.with_cell(text: certificate.not_after.strftime("%-d %b %Y"))
+          end
+        end
+      end
+    end %>
+  </div>
+  <% if metrics.certificates.size > 20 %>
+    <p class="govuk-body-s text-dark-grey">
+      Showing 20 of <%= number_with_delimiter(metrics.certificates.size) %> uploaded certificates (ordered by soonest expiry).
+    </p>
+  <% end %>
+<% end %>

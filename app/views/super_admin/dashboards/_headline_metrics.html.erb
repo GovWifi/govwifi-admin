@@ -1,0 +1,118 @@
+<section class="govuk-!-margin-top-6" aria-labelledby="super-admin-overview-heading">
+  <h2 class="govuk-heading-m" id="super-admin-overview-heading">At a glance</h2>
+
+  <div class="dashboard-metrics-grid">
+    <%= render Dashboard::MetricTileComponent.new(
+      label: "Organisations",
+      value: number_with_delimiter(metrics.organisations_count),
+      tag_text: if metrics.organisations_count.zero?
+                  "None registered"
+                else
+                  "+#{number_with_delimiter(metrics.organisations_added_30d_count)} in 30 days"
+                end,
+      tag_colour: metrics.organisations_count.zero? ? "grey" : "blue",
+      hint: "+#{number_with_delimiter(metrics.organisations_added_mtd_count)} month to date · #{number_with_delimiter(metrics.cba_enabled_organisations_count)} CBA enabled",
+      href: super_admin_organisations_path,
+      link_text: "View all organisations",
+    ) %>
+
+    <%= render Dashboard::MetricTileComponent.new(
+      label: "Authentication requests (7 days)",
+      value: number_with_delimiter(metrics.auth_summary_7d.total),
+      tag_text: metrics.auth_summary_7d.success_rate ? "#{metrics.auth_summary_7d.success_rate}% success" : "No traffic",
+      tag_colour: super_admin_rate_colour(metrics.auth_summary_7d.success_rate),
+      hint: "#{number_with_delimiter(metrics.auth_summary_24h.total)} in last 24h · #{number_with_delimiter(metrics.auth_summary_7d.failed)} failed · #{number_with_delimiter(metrics.unique_devices_7d)} unique devices",
+      href: new_logs_search_path,
+      link_text: "Search authentication logs",
+    ) %>
+
+    <%= render Dashboard::MetricTileComponent.new(
+      label: "Organisations with no signed MOU",
+      value: number_with_delimiter(metrics.organisations_with_no_signed_mou.size),
+      tag_text: if metrics.organisations_with_no_signed_mou.empty?
+                  "All signed"
+                else
+                  "Action needed"
+                end,
+      tag_colour: metrics.organisations_with_no_signed_mou.empty? ? "green" : "red",
+      hint: "#{number_with_delimiter(metrics.organisations_with_current_mou.size)} current (v#{sprintf('%.1f', Mou.latest_known_version)}) · #{number_with_delimiter(metrics.organisations_with_outdated_mou.size)} outdated · #{number_with_delimiter(metrics.pending_nominations_count)} nominated",
+      href: super_admin_organisations_path(sort: "latest_mou_created_at", direction: "asc"),
+      link_text: "Review MOU status",
+    ) %>
+
+    <%= render Dashboard::MetricTileComponent.new(
+      label: "Organisations with < 2 admins",
+      value: number_with_delimiter(metrics.organisations_with_fewer_than_two_admins.size),
+      tag_text: if metrics.organisations_with_fewer_than_two_admins.empty?
+                  "Compliant"
+                else
+                  "Below minimum"
+                end,
+      tag_colour: metrics.organisations_with_fewer_than_two_admins.empty? ? "green" : "red",
+      hint: "#{number_with_delimiter(metrics.organisations_with_zero_admins.size)} with 0 admins · #{number_with_delimiter(metrics.organisations_with_one_admin.size)} with 1 admin · #{number_with_delimiter(metrics.organisations_with_dormant_admins.size)} with dormant admins",
+      href: "#organisation-hygiene",
+      link_text: "Inspect admin hygiene",
+    ) %>
+
+    <%= render Dashboard::MetricTileComponent.new(
+      label: "Locations",
+      value: number_with_delimiter(metrics.locations_count),
+      tag_text: if metrics.locations_count.zero?
+                  "None added"
+                elsif metrics.locations_without_ips.any?
+                  "#{number_with_delimiter(metrics.locations_without_ips.size)} without IPs"
+                else
+                  "All have IPs"
+                end,
+      tag_colour: if metrics.locations_count.zero?
+                    "grey"
+                  elsif metrics.locations_without_ips.any?
+                    "yellow"
+                  else
+                    "green"
+                  end,
+      hint: "+#{number_with_delimiter(metrics.locations_added_30d_count)} in 30 days · #{number_with_delimiter(metrics.locations_with_ips_but_no_traffic.size)} with IPs & no traffic · #{number_with_delimiter(metrics.locations_missing_physical_address.size)} missing address",
+      href: super_admin_locations_path,
+      link_text: "View all locations",
+    ) %>
+
+    <%= render Dashboard::MetricTileComponent.new(
+      label: "Authenticator IPs",
+      value: number_with_delimiter(metrics.ips_count),
+      tag_text: if metrics.ips_count.zero?
+                  "None registered"
+                elsif metrics.active_ips.any?
+                  "#{number_with_delimiter(metrics.active_ips.size)} receiving traffic"
+                else
+                  "No recent traffic"
+                end,
+      tag_colour: if metrics.ips_count.zero?
+                    "grey"
+                  elsif metrics.active_ips.any?
+                    "green"
+                  else
+                    "yellow"
+                  end,
+      hint: "#{number_with_delimiter(metrics.pending_activation_ips.size)} pending 6am · #{number_with_delimiter(metrics.inactive_ips.size)} inactive · #{number_with_delimiter(metrics.unused_ips.size)} never used",
+      href: map_super_admin_locations_path,
+      link_text: "View locations map",
+    ) %>
+
+    <%= render Dashboard::MetricTileComponent.new(
+      label: "End-user WiFi accounts",
+      value: number_with_delimiter(metrics.wifi_users_total_count),
+      tag_text: "+#{number_with_delimiter(metrics.wifi_user_signups_30d.total)} in 30 days",
+      tag_colour: metrics.wifi_user_signups_30d.total.positive? ? "blue" : "grey",
+      hint: "#{number_with_delimiter(metrics.wifi_user_signups_30d.sms)} SMS · #{number_with_delimiter(metrics.wifi_user_signups_30d.email)} email (30d) · +#{number_with_delimiter(metrics.wifi_user_signups_mtd.total)} month to date",
+      href: super_admin_wifi_user_search_path,
+      link_text: "Search WiFi user details",
+    ) %>
+
+    <%= render Dashboard::CbaHealthComponent.new(
+      metrics: metrics,
+      link_text: "Review CBA organisations",
+      link_href: super_admin_organisations_path(sort: "cba_enabled", direction: "desc"),
+      link_no_visited: true,
+    ) %>
+  </div>
+</section>

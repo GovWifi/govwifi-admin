@@ -1,0 +1,57 @@
+<% content_for :page_title, "Dashboard" %>
+
+<div class="dashboard-playground">
+  <span class="govuk-caption-l">Super admin · All organisations</span>
+  <div class="dashboard-header">
+    <h1 class="govuk-heading-l govuk-!-margin-bottom-2">Dashboard</h1>
+    <div class="dashboard-header__meta">
+      <%= govuk_tag(text: "Super administrator", colour: "purple") %>
+      <span class="govuk-body-s govuk-!-margin-bottom-0 text-dark-grey">
+        <%= govuk_link_to "GovWifi service status", "https://status.wifi.service.gov.uk", no_visited_state: true %>
+      </span>
+    </div>
+  </div>
+
+  <% if current_organisation.present? %>
+    <%= govuk_inset_text do %>
+      <p class="govuk-body-s govuk-!-margin-bottom-0">
+        Showing platform-wide metrics across all <strong><%= number_with_delimiter(metrics.organisations_count) %></strong> organisations.
+        You have currently assumed membership of <strong><%= current_organisation.display_name %></strong> —
+        <%= govuk_link_to "view #{current_organisation.display_name} dashboard", dashboard_path, no_visited_state: true %>.
+      </p>
+    <% end %>
+  <% end %>
+
+  <%= render "headline_metrics", metrics: metrics %>
+
+  <%= render "attention_needed", attention_items: attention_items %>
+
+  <section class="govuk-!-margin-top-6" aria-labelledby="super-admin-explore-heading">
+    <h2 class="govuk-heading-m" id="super-admin-explore-heading">Explore platform metrics</h2>
+    <div class="dashboard-tabs-wrapper">
+      <%= govuk_tabs(title: "Platform dashboard sections") do |tabs| %>
+        <% tabs.with_tab(label: "Organisation hygiene", id: "organisation-hygiene") do %>
+          <%= render "organisation_hygiene_tab", metrics: metrics %>
+        <% end %>
+
+        <% tabs.with_tab(label: "Activity", id: "activity") do %>
+          <%= render "activity_tab", metrics: metrics %>
+        <% end %>
+
+        <% tabs.with_tab(label: "Locations & IPs", id: "locations-ips") do %>
+          <%= render "locations_ips_tab", metrics: metrics %>
+        <% end %>
+
+        <% tabs.with_tab(label: "Certificates", id: "certificates") do %>
+          <%= render "certificates_tab", metrics: metrics %>
+        <% end %>
+
+        <% tabs.with_tab(label: "Growth & admin", id: "growth-admin") do %>
+          <%= render "growth_admin_tab", metrics: metrics %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <%= render "diagnostics", metrics: metrics %>
+</div>

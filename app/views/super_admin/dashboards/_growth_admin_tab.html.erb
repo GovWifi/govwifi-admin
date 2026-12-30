@@ -1,0 +1,100 @@
+<h3 class="govuk-heading-m">Platform growth &amp; admin statistics</h3>
+
+<%= govuk_summary_list(card: {
+  title: "Growth metrics",
+  actions: [
+    govuk_link_to("View all organisations", super_admin_organisations_path, no_visited_state: true),
+    govuk_link_to("View all locations", super_admin_locations_path, no_visited_state: true),
+  ],
+}) do |summary_list|
+  summary_list.with_row do |row|
+    row.with_key(text: "Total organisations")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.organisations_count), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        govuk_tag(
+          text: "+#{number_with_delimiter(metrics.organisations_added_30d_count)} in 30 days",
+          colour: metrics.organisations_added_30d_count.positive? ? "blue" : "grey",
+        ),
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Organisations added month-to-date")
+    row.with_value(text: number_with_delimiter(metrics.organisations_added_mtd_count))
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Total locations")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.locations_count), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        govuk_tag(
+          text: "+#{number_with_delimiter(metrics.locations_added_30d_count)} in 30 days",
+          colour: metrics.locations_added_30d_count.positive? ? "blue" : "grey",
+        ),
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Total authenticator IPs")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.ips_count), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        govuk_tag(
+          text: "+#{number_with_delimiter(metrics.ips_added_30d_count)} in 30 days",
+          colour: metrics.ips_added_30d_count.positive? ? "blue" : "grey",
+        ),
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Total WiFi users")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.wifi_users_total_count), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        govuk_tag(
+          text: "+#{number_with_delimiter(metrics.wifi_user_signups_30d.total)} in 30 days",
+          colour: metrics.wifi_user_signups_30d.total.positive? ? "blue" : "grey",
+        ),
+      ])
+    end
+  end
+end %>
+
+<div class="govuk-grid-row govuk-!-margin-top-6">
+  <div class="govuk-grid-column-one-half">
+    <h4 class="govuk-heading-s">WiFi user signup channels (30d)</h4>
+    <%= govuk_summary_list do |summary_list|
+      summary_list.with_row do |row|
+        row.with_key(text: "Email")
+        row.with_value(text: number_with_delimiter(metrics.wifi_user_signups_30d.email))
+      end
+      summary_list.with_row do |row|
+        row.with_key(text: "SMS")
+        row.with_value(text: number_with_delimiter(metrics.wifi_user_signups_30d.sms))
+      end
+    end %>
+  </div>
+
+  <div class="govuk-grid-column-one-half">
+    <h4 class="govuk-heading-s">Admin account management</h4>
+    <%= govuk_summary_list do |summary_list|
+      summary_list.with_row do |row|
+        row.with_key(text: "Total confirmed users")
+        row.with_value(text: number_with_delimiter(metrics.confirmed_users_count))
+      end
+      summary_list.with_row do |row|
+        row.with_key(text: "Super administrators")
+        row.with_value(text: number_with_delimiter(metrics.super_admins_count))
+      end
+      summary_list.with_row do |row|
+        row.with_key(text: "Pending invites")
+        row.with_value(text: number_with_delimiter(metrics.pending_invitations_count))
+      end
+    end %>
+  </div>
+</div>

@@ -37,6 +37,9 @@
     <% if super_admin? %>
       <ul class="govuk-list">
         <li>
+          <%= link_to "Dashboard", super_admin_dashboard_path, id: "nav-super-admin-dashboard", class: active_tab(super_admin_dashboard_path) %>
+        </li>
+        <li>
           <%= link_to "All Locations", super_admin_locations_path, class: active_tab(super_admin_locations_path) %>
         </li>
         <li>

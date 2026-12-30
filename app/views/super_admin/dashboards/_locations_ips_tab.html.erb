@@ -1,0 +1,163 @@
+<h3 class="govuk-heading-m">Locations &amp; IP estate health</h3>
+
+<%= govuk_summary_list(card: {
+  title: "Platform IP & location breakdown",
+  actions: [
+    govuk_link_to("All locations", super_admin_locations_path, no_visited_state: true),
+    govuk_link_to("Locations map", map_super_admin_locations_path, no_visited_state: true),
+  ],
+}) do |summary_list|
+  summary_list.with_row do |row|
+    row.with_key(text: "IPs receiving traffic (last #{SuperAdmin::DashboardMetrics::INACTIVE_IP_DAYS} days)")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.active_ips.size), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        super_admin_ip_status_tag(:active),
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "IPs pending 6am activation")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.pending_activation_ips.size), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        super_admin_ip_status_tag(:pending),
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "IPs with no traffic in last #{SuperAdmin::DashboardMetrics::INACTIVE_IP_DAYS} days")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.inactive_ips.size), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        super_admin_ip_status_tag(:inactive),
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "IPs that have never received traffic")
+    row.with_value do
+      safe_join([
+        content_tag(:span, number_with_delimiter(metrics.unused_ips.size), class: "govuk-!-font-weight-bold govuk-!-margin-right-2"),
+        super_admin_ip_status_tag(:unused),
+      ])
+    end
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Locations with / without IP addresses")
+    row.with_value(text: "#{number_with_delimiter(metrics.locations_with_ips_count)} with IPs · #{number_with_delimiter(metrics.locations_without_ips.size)} without IPs")
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Locations with active IPs but zero traffic")
+    row.with_value(text: number_with_delimiter(metrics.locations_with_ips_but_no_traffic.size))
+  end
+
+  summary_list.with_row do |row|
+    row.with_key(text: "Locations with unknown postcode / missing physical address")
+    row.with_value(text: "#{number_with_delimiter(metrics.locations_with_unknown_postcode.size)} unknown postcode · #{number_with_delimiter(metrics.locations_missing_physical_address.size)} missing address & postcode")
+  end
+end %>
+
+<% if metrics.organisations_with_ips_but_no_traffic.any? %>
+  <div class="table-scrollable govuk-!-margin-top-6">
+    <%= govuk_table do |table|
+      table.with_caption(
+        size: "s",
+        text: "Organisations with registered IPs but no traffic in last #{SuperAdmin::DashboardMetrics::INACTIVE_IP_DAYS} days (#{metrics.organisations_with_ips_but_no_traffic.size})",
+      )
+      table.with_head do |head|
+        head.with_row do |row|
+          row.with_cell(text: "Organisation")
+          row.with_cell(text: "Locations", numeric: true)
+          row.with_cell(text: "Available IPs", numeric: true)
+          row.with_cell(text: "MOU status")
+        end
+      end
+      table.with_body do |body|
+        metrics.organisations_with_ips_but_no_traffic.first(15).each do |summary|
+          org = summary.organisation
+          body.with_row do |row|
+            row.with_cell(header: true, text: govuk_link_to(org.display_name, super_admin_organisation_path(org), no_visited_state: true))
+            row.with_cell(text: number_with_delimiter(summary.locations_count), numeric: true)
+            row.with_cell(text: number_with_delimiter(summary.available_ips_count), numeric: true)
+            row.with_cell(text: super_admin_mou_status_tag(summary))
+          end
+        end
+      end
+    end %>
+  </div>
+<% end %>
+
+<% if metrics.locations_missing_physical_address.any? %>
+  <div class="table-scrollable govuk-!-margin-top-6">
+    <%= govuk_table do |table|
+      table.with_caption(size: "s", text: "Locations missing physical address details (#{metrics.locations_missing_physical_address.size})")
+      table.with_head do |head|
+        head.with_row do |row|
+          row.with_cell(text: "Location")
+          row.with_cell(text: "Postcode")
+          row.with_cell(text: "Organisation")
+          row.with_cell(text: "IPs", numeric: true)
+        end
+      end
+      table.with_body do |body|
+        metrics.locations_missing_physical_address.first(15).each do |location|
+          organisation = metrics.organisation_for_location(location)
+          body.with_row do |row|
+            row.with_cell(header: true, text: location.address)
+            row.with_cell(text: location.postcode)
+            row.with_cell(
+              text: organisation ? govuk_link_to(organisation.display_name, super_admin_organisation_path(organisation), no_visited_state: true) : "Unknown",
+            )
+            row.with_cell(text: number_with_delimiter(metrics.ips_count_for_location(location)), numeric: true)
+          end
+        end
+      end
+    end %>
+  </div>
+<% end %>
+
+<% if metrics.ips_needing_attention.any? %>
+  <div class="table-scrollable govuk-!-margin-top-6">
+    <%= govuk_table do |table|
+      table.with_caption(size: "s", text: "Pending, inactive, or unused IP addresses (#{metrics.ips_needing_attention.size})")
+      table.with_head do |head|
+        head.with_row do |row|
+          row.with_cell(text: "IP address")
+          row.with_cell(text: "Organisation")
+          row.with_cell(text: "Location")
+          row.with_cell(text: "Status")
+          row.with_cell(text: "Added")
+        end
+      end
+      table.with_body do |body|
+        metrics.ips_needing_attention.first(15).each do |ip|
+          location = metrics.location_for_ip(ip)
+          organisation = metrics.organisation_for_location(location)
+          body.with_row do |row|
+            row.with_cell(header: true, text: format_ip(ip.address))
+            row.with_cell(
+              text: organisation ? govuk_link_to(organisation.display_name, super_admin_organisation_path(organisation), no_visited_state: true) : "Unknown",
+            )
+            row.with_cell(text: location&.full_address || "Unknown")
+            row.with_cell(text: super_admin_ip_status_tag(metrics.ip_status(ip)))
+            row.with_cell(text: ip.created_at.strftime("%-d %b %Y"))
+          end
+        end
+      end
+    end %>
+  </div>
+  <% if metrics.ips_needing_attention.size > 15 %>
+    <p class="govuk-body-s text-dark-grey">
+      Showing 15 of <%= number_with_delimiter(metrics.ips_needing_attention.size) %> IP addresses.
+      <%= govuk_link_to "View all locations", super_admin_locations_path, no_visited_state: true %>
+    </p>
+  <% end %>
+<% elsif metrics.ips_count.positive? %>
+  <%= govuk_inset_text(text: "All registered IP addresses are active and receiving traffic.") %>
+<% end %>

@@ -1,0 +1,210 @@
+<h3 class="govuk-heading-m">Platform authentication activity</h3>
+
+<% if metrics.ips_count.zero? %>
+  <%= govuk_inset_text(text: "No authenticator IP addresses are registered across any organisation yet.") %>
+<% else %>
+  <div class="table-scrollable">
+    <%= govuk_table do |table|
+      table.with_caption(size: "s", text: "Summary by time window")
+      table.with_head do |head|
+        head.with_row do |row|
+          row.with_cell(text: "Window")
+          row.with_cell(text: "Total", numeric: true)
+          row.with_cell(text: "Successful", numeric: true)
+          row.with_cell(text: "Failed", numeric: true)
+          row.with_cell(text: "Success rate")
+          row.with_cell(text: "Error rate", numeric: true)
+          row.with_cell(text: "MSCHAP / EAP-TLS", numeric: true)
+        end
+      end
+      table.with_body do |body|
+        [
+          ["Last 24 hours", metrics.auth_summary_24h],
+          ["Last 7 days", metrics.auth_summary_7d],
+          ["Last 14 days", metrics.auth_summary_14d],
+        ].each do |label, summary|
+          body.with_row do |row|
+            row.with_cell(header: true, text: label)
+            row.with_cell(text: number_with_delimiter(summary.total), numeric: true)
+            row.with_cell(text: number_with_delimiter(summary.successful), numeric: true)
+            row.with_cell(text: number_with_delimiter(summary.failed), numeric: true)
+            row.with_cell(text: super_admin_success_rate_tag(summary.success_rate))
+            row.with_cell(text: summary.failure_rate ? "#{summary.failure_rate}%" : "-", numeric: true)
+            row.with_cell(
+              text: "#{number_with_delimiter(summary.mschap)} / #{number_with_delimiter(summary.eap_tls)}",
+              numeric: true,
+            )
+          end
+        end
+      end
+    end %>
+  </div>
+
+  <%= govuk_summary_list(card: { title: "Platform reach & authentication methods (last 7 days)" }) do |summary_list|
+    summary_list.with_row do |row|
+      row.with_key(text: "Unique usernames (MSCHAP)")
+      row.with_value(text: number_with_delimiter(metrics.unique_users_7d))
+    end
+    summary_list.with_row do |row|
+      row.with_key(text: "Unique devices (MAC addresses)")
+      row.with_value(text: number_with_delimiter(metrics.unique_devices_7d))
+    end
+    summary_list.with_row do |row|
+      row.with_key(text: "MSCHAP (username/password) share")
+      row.with_value(
+        text: metrics.auth_summary_7d.mschap_rate ? "#{number_with_delimiter(metrics.auth_summary_7d.mschap)} requests (#{metrics.auth_summary_7d.mschap_rate}%)" : "No traffic",
+      )
+    end
+    summary_list.with_row do |row|
+      row.with_key(text: "CBA (EAP-TLS) share")
+      row.with_value(
+        text: metrics.auth_summary_7d.eap_tls_rate ? "#{number_with_delimiter(metrics.auth_summary_7d.eap_tls)} requests (#{metrics.auth_summary_7d.eap_tls_rate}%)" : "No traffic",
+      )
+    end
+  end %>
+
+  <div class="table-scrollable govuk-!-margin-top-6">
+    <%= govuk_table do |table|
+      table.with_caption(size: "s", text: "Daily breakdown (last 7 days, UTC)")
+      table.with_head do |head|
+        head.with_row do |row|
+          row.with_cell(text: "Date")
+          row.with_cell(text: "Total", numeric: true)
+          row.with_cell(text: "Successful", numeric: true)
+          row.with_cell(text: "Failed", numeric: true)
+          row.with_cell(text: "Success rate")
+        end
+      end
+      table.with_body do |body|
+        metrics.daily_activity_7d.each do |day|
+          body.with_row do |row|
+            row.with_cell(header: true, text: day.date.strftime("%a %-d %b"))
+            row.with_cell(text: number_with_delimiter(day.total), numeric: true)
+            row.with_cell(text: number_with_delimiter(day.successful), numeric: true)
+            row.with_cell(text: number_with_delimiter(day.failed), numeric: true)
+            row.with_cell(text: super_admin_success_rate_tag(day.success_rate))
+          end
+        end
+      end
+    end %>
+  </div>
+
+  <% if metrics.top_organisations_7d.any? %>
+    <div class="table-scrollable govuk-!-margin-top-6">
+      <%= govuk_table do |table|
+        table.with_caption(size: "s", text: "Busiest organisations (last 7 days)")
+        table.with_head do |head|
+          head.with_row do |row|
+            row.with_cell(text: "Organisation")
+            row.with_cell(text: "Locations / IPs", numeric: true)
+            row.with_cell(text: "Requests", numeric: true)
+            row.with_cell(text: "Failed", numeric: true)
+            row.with_cell(text: "Success rate")
+          end
+        end
+        table.with_body do |body|
+          metrics.top_organisations_7d.each do |entry|
+            body.with_row do |row|
+              row.with_cell(
+                header: true,
+                text: govuk_link_to(entry.organisation.display_name, super_admin_organisation_path(entry.organisation), no_visited_state: true),
+              )
+              row.with_cell(text: "#{entry.locations_count} / #{entry.ips_count}", numeric: true)
+              row.with_cell(text: number_with_delimiter(entry.total), numeric: true)
+              row.with_cell(text: number_with_delimiter(entry.failed), numeric: true)
+              row.with_cell(text: super_admin_success_rate_tag(entry.success_rate))
+            end
+          end
+        end
+      end %>
+    </div>
+  <% end %>
+
+  <% if metrics.degraded_ips_7d.any? %>
+    <div class="table-scrollable govuk-!-margin-top-6">
+      <%= govuk_table do |table|
+        table.with_caption(
+          size: "s",
+          text: "IPs with low authentication success (< #{SuperAdmin::DashboardMetrics::DEGRADED_IP_SUCCESS_THRESHOLD}%, min #{SuperAdmin::DashboardMetrics::DEGRADED_IP_MIN_SESSIONS} attempts)",
+        )
+        table.with_head do |head|
+          head.with_row do |row|
+            row.with_cell(text: "IP address")
+            row.with_cell(text: "Organisation")
+            row.with_cell(text: "Location")
+            row.with_cell(text: "Failed / Total", numeric: true)
+            row.with_cell(text: "Success rate")
+            row.with_cell(text: "Logs")
+          end
+        end
+        table.with_body do |body|
+          metrics.degraded_ips_7d.first(15).each do |entry|
+            body.with_row do |row|
+              row.with_cell(header: true, text: format_ip(entry.ip.address))
+              row.with_cell(text: govuk_link_to(entry.organisation.display_name, super_admin_organisation_path(entry.organisation), no_visited_state: true))
+              row.with_cell(text: entry.location.address)
+              row.with_cell(text: "#{number_with_delimiter(entry.failed)} / #{number_with_delimiter(entry.total)}", numeric: true)
+              row.with_cell(text: super_admin_success_rate_tag(entry.success_rate))
+              row.with_cell(text: govuk_link_to("View failures", super_admin_logs_ip_path(entry.ip.address, success: "false"), no_visited_state: true))
+            end
+          end
+        end
+      end %>
+    </div>
+  <% end %>
+
+  <div class="govuk-!-margin-top-6">
+    <h4 class="govuk-heading-s">Recent failed authentication attempts (last 7 days)</h4>
+    <% if metrics.recent_failures.empty? %>
+      <p class="govuk-body-s text-dark-grey">No failed authentication attempts recorded in the last 7 days.</p>
+    <% else %>
+      <div class="table-scrollable">
+        <%= govuk_table do |table|
+          table.with_head do |head|
+            head.with_row do |row|
+              row.with_cell(text: "Time (UTC)")
+              row.with_cell(text: "IP / Organisation")
+              row.with_cell(text: "User / Method")
+              row.with_cell(text: "MAC address")
+              row.with_cell(text: "Reply")
+            end
+          end
+          table.with_body do |body|
+            metrics.recent_failures.each do |session|
+              location = metrics.location_for_ip(session.siteIP)
+              organisation = metrics.organisation_for_location(location)
+              body.with_row do |row|
+                row.with_cell(text: session.start&.to_fs(:no_timezone) || "-")
+                row.with_cell do
+                  safe_join([
+                    govuk_link_to(session.siteIP, super_admin_logs_ip_path(session.siteIP), no_visited_state: true),
+                    organisation ? tag.div(organisation.display_name, class: "govuk-body-s govuk-!-margin-bottom-0 text-dark-grey") : nil,
+                    location ? tag.div(location.address, class: "govuk-body-s govuk-!-margin-bottom-0 text-dark-grey") : nil,
+                  ].compact)
+                end
+                row.with_cell do
+                  if session.username.present?
+                    govuk_link_to(session.username, super_admin_logs_username_path(session.username), no_visited_state: true)
+                  else
+                    govuk_tag(text: "EAP-TLS", colour: "blue")
+                  end
+                end
+                row.with_cell do
+                  if session.mac.present?
+                    govuk_link_to(session.mac, super_admin_logs_mac_path(session.mac), no_visited_state: true)
+                  else
+                    "-"
+                  end
+                end
+                row.with_cell(text: session.authentication_reply.presence || "-")
+              end
+            end
+          end
+        end %>
+      </div>
+      <p class="govuk-body-s">
+        <%= govuk_link_to "Search all authentication logs", new_logs_search_path, no_visited_state: true %>
+      </p>
+    <% end %>
+  </div>
+<% end %>

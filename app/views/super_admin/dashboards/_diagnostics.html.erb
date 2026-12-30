@@ -1,0 +1,34 @@
+<section class="govuk-!-margin-top-7" aria-label="Playground diagnostics">
+  <%= govuk_details(summary_text: "Playground query diagnostics") do %>
+    <%= govuk_summary_list(borders: true) do |summary_list|
+      summary_list.with_row do |row|
+        row.with_key(text: "Admin DB queries")
+        row.with_value(text: "#{metrics.timings[:admin_db_ms]} ms")
+      end
+      summary_list.with_row do |row|
+        row.with_key(text: "Read replica (Session) queries")
+        row.with_value(text: "#{metrics.timings[:session_db_ms]} ms")
+      end
+      summary_list.with_row do |row|
+        row.with_key(text: "WiFi user DB queries")
+        row.with_value(text: "#{metrics.timings[:wifi_user_db_ms]} ms")
+      end
+      summary_list.with_row do |row|
+        row.with_key(text: "Total query time")
+        row.with_value(text: "#{metrics.total_query_time_ms} ms")
+      end
+      summary_list.with_row do |row|
+        row.with_key(text: "Assumed organisation")
+        row.with_value(
+          text: current_organisation.present? ? "#{current_organisation.display_name} (not scoped on platform dashboard)" : "None",
+        )
+      end
+      summary_list.with_row do |row|
+        row.with_key(text: "Dataset scope")
+        row.with_value(
+          text: "#{metrics.organisations_count} organisations · #{metrics.locations_count} locations · #{metrics.ips_count} IPs · #{metrics.auth_summary_14d.total} sessions (14d) · #{metrics.wifi_users_total_count} WiFi users",
+        )
+      end
+    end %>
+  <% end %>
+</section>

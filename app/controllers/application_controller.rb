@@ -80,6 +80,7 @@ protected
        new_organisation_settings_path,
        settings_path,
        new_logs_search_path,
+       super_admin_dashboard_path,
        super_admin_locations_path,
        super_admin_organisations_path,
        super_admin_users_path,

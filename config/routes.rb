@@ -91,6 +91,7 @@ Rails.application.routes.draw do
   get "setup_instructions/:path", to: redirect("settings/%{path}")
 
   namespace :super_admin do
+    resource :dashboard, only: %i[show]
     get "change_organisation", to: "current_organisation#edit"
     patch "change_organisation", to: "current_organisation#update"
     resources :locations, only: %i[index edit update] do

@@ -1,0 +1,14 @@
+<section class="govuk-!-margin-top-7 govuk-!-margin-bottom-7" aria-labelledby="super-admin-attention-heading">
+  <div class="dashboard-section-header">
+    <h2 class="govuk-heading-m govuk-!-margin-bottom-0" id="super-admin-attention-heading">
+      Needs attention
+    </h2>
+    <% if attention_items.any? %>
+      <span class="govuk-body-s govuk-!-margin-bottom-0 text-dark-grey">
+        <%= pluralize(attention_items.size, "item") %>
+      </span>
+    <% end %>
+  </div>
+
+  <%= render Dashboard::AttentionListComponent.new(items: attention_items) %>
+</section>
