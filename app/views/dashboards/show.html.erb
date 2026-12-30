@@ -25,27 +25,29 @@
 
   <section class="govuk-!-margin-top-6" aria-labelledby="dashboard-explore-heading">
     <h2 class="govuk-heading-m" id="dashboard-explore-heading">Explore organisation metrics</h2>
-    <%= govuk_tabs(title: "Dashboard sections") do |tabs| %>
-      <% tabs.with_tab(label: "Activity", id: "activity") do %>
-        <%= render "activity_tab", metrics: metrics, role_context: role_context %>
-      <% end %>
+    <div class="dashboard-tabs-wrapper">
+      <%= govuk_tabs(title: "Dashboard sections") do |tabs| %>
+        <% tabs.with_tab(label: "Activity", id: "activity") do %>
+          <%= render "activity_tab", metrics: metrics, role_context: role_context %>
+        <% end %>
 
-      <% tabs.with_tab(label: "Locations & IPs", id: "locations-health") do %>
-        <%= render "locations_health_tab", metrics: metrics, role_context: role_context %>
-      <% end %>
+        <% tabs.with_tab(label: "Locations & IPs", id: "locations-health") do %>
+          <%= render "locations_health_tab", metrics: metrics, role_context: role_context %>
+        <% end %>
 
-      <% tabs.with_tab(label: "Team & governance", id: "team-governance") do %>
-        <%= render "team_governance_tab", metrics: metrics, role_context: role_context %>
-      <% end %>
+        <% tabs.with_tab(label: "Team & governance", id: "team-governance") do %>
+          <%= render "team_governance_tab", metrics: metrics, role_context: role_context %>
+        <% end %>
 
-      <% tabs.with_tab(label: "Certificates", id: "certificates") do %>
-        <%= render "certificates_tab", metrics: metrics, role_context: role_context %>
-      <% end %>
+        <% tabs.with_tab(label: "Certificates", id: "certificates") do %>
+          <%= render "certificates_tab", metrics: metrics, role_context: role_context %>
+        <% end %>
 
-      <% tabs.with_tab(label: "Quick actions & servers", id: "quick-actions") do %>
-        <%= render "quick_actions_tab", metrics: metrics, role_context: role_context %>
+        <% tabs.with_tab(label: "Quick actions & servers", id: "quick-actions") do %>
+          <%= render "quick_actions_tab", metrics: metrics, role_context: role_context %>
+        <% end %>
       <% end %>
-    <% end %>
+    </div>
   </section>
 
   <%= render "diagnostics", metrics: metrics, role_context: role_context %>

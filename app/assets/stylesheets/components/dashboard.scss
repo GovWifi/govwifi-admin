@@ -108,6 +108,26 @@
   gap: govuk-spacing(2);
 }
 
+.dashboard-tabs-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  // stylelint-disable declaration-no-important
+  .govuk-tabs__list {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: max-content;
+    min-width: 100%;
+    padding-bottom: govuk-spacing(2);
+  }
+
+  .govuk-tabs__list-item {
+    float: none !important;
+    flex: 0 0 auto !important;
+  }
+  // stylelint-enable declaration-no-important
+}
+
 .dashboard-all-clear {
   padding: govuk-spacing(4);
   border-left: 5px solid govuk-colour("green");
