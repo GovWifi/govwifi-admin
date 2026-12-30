@@ -8,11 +8,12 @@ describe "Side nav logic", type: :feature do
   describe "Highlight links" do
     let(:user) { create(:user, :super_admin, :with_organisation) }
     it "highlights each link in the side bar when clicked" do
-      links = @section.all(:link).map(&:text)
-      links.each do |link|
-        click_on link
+      links = @section.all(:link)
+      links.each do |link_el|
+        link_text = link_el.text
+        link_el.click
         within(".leftnav") do
-          expect(page).to have_css("a.active", text: link, exact_text: true)
+          expect(page).to have_css("a.active", text: link_text, exact_text: true)
         end
       end
     end
