@@ -1,4 +1,4 @@
-class SuperAdmin::LocationsController < SuperAdminController
+class SuperAdmin::LocationsController < SuperAdmin::BaseController
   def index
     @locations = Location.order("#{sort_column} #{sort_direction}").includes(:organisation)
   end

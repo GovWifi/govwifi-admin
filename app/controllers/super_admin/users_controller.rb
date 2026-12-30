@@ -1,4 +1,4 @@
-class SuperAdmin::UsersController < SuperAdminController
+class SuperAdmin::UsersController < SuperAdmin::BaseController
   helper_method :super_admins
 
   def new

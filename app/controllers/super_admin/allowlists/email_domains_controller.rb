@@ -1,4 +1,4 @@
-class SuperAdmin::Allowlists::EmailDomainsController < SuperAdminController
+class SuperAdmin::Allowlists::EmailDomainsController < SuperAdmin::BaseController
   helper_method :sort_column, :sort_direction
 
   def index

@@ -1,4 +1,4 @@
-class SuperAdmin::CurrentOrganisationController < SuperAdminController
+class SuperAdmin::CurrentOrganisationController < SuperAdmin::BaseController
   def edit
     @organisations = Organisation.order(Organisation.sort_order(:name, :asc)).all
   end

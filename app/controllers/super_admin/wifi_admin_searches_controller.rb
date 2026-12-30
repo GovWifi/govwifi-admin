@@ -1,4 +1,4 @@
-class SuperAdmin::WifiAdminSearchesController < SuperAdminController
+class SuperAdmin::WifiAdminSearchesController < SuperAdmin::BaseController
   def show
     @form = SearchForm.new(search_term_params)
   end

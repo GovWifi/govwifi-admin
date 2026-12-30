@@ -1,4 +1,4 @@
-class SuperAdmin::Locations::MapController < SuperAdminController
+class SuperAdmin::Locations::MapController < SuperAdmin::BaseController
   # Google Maps loads its script, map tiles, styles and fonts from Google's
   # domains, so this page needs a more relaxed policy than the rest of the site.
   content_security_policy do |policy|

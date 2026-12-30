@@ -1,4 +1,4 @@
-class SuperAdmin::AllowlistsController < SuperAdminController
+class SuperAdmin::AllowlistsController < SuperAdmin::BaseController
   def new
     @allowlist = Allowlist.new(allowlist_params)
     @allowlist.validate
