@@ -102,25 +102,16 @@
   </div>
 
   <% if metrics.cba_enabled? %>
-    <div class="dashboard-cba-strip govuk-!-margin-top-4">
-      <div class="dashboard-cba-strip__content">
-        <span class="govuk-body-s govuk-!-font-weight-bold govuk-!-margin-bottom-0">
-          Certificate-Based Authentication (CBA):
-        </span>
-        <%= govuk_tag(text: "#{metrics.valid_certificates.size} valid", colour: metrics.valid_certificates.any? ? "green" : "grey") %>
-        <% if metrics.expiring_soon_certificates.any? %>
-          <%= govuk_tag(text: "#{metrics.expiring_soon_certificates.size} expiring soon", colour: "orange") %>
-        <% end %>
-        <% if metrics.expired_certificates.any? %>
-          <%= govuk_tag(text: "#{metrics.expired_certificates.size} expired", colour: "red") %>
-        <% end %>
-        <% if metrics.pending_certificates.any? %>
-          <%= govuk_tag(text: "#{metrics.pending_certificates.size} active 6am tomorrow", colour: "blue") %>
-        <% end %>
-      </div>
-      <% if role_context.can_manage_certificates? %>
-        <%= govuk_link_to "Manage certificates", certificates_path, no_visited_state: true, class: "govuk-body-s govuk-!-margin-bottom-0" %>
-      <% end %>
+    <div class="dashboard-cba-board govuk-!-margin-top-8">
+      <%= render Dashboard::CbaHealthComponent.new(
+        metrics: metrics,
+        label: "Your organisation",
+        heading_id: "dashboard-cba-heading",
+        link_text: role_context.can_manage_certificates? ? "Manage certificates" : nil,
+        link_href: role_context.can_manage_certificates? ? certificates_path : nil,
+        link_no_visited: true,
+        show_count: false,
+      ) %>
     </div>
   <% end %>
 </section>

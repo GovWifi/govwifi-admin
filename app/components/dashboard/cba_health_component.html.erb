@@ -1,6 +1,9 @@
-<h2 class="govuk-heading-m">Certificate-Based Authentication (CBA)</h2>
+<h2 class="govuk-heading-m" <%= "id=#{@heading_id}" if @heading_id %>>Certificate-Based Authentication (CBA)</h2>
 
-<p class="govuk-body-l"><%= enabled_count %> organisations have CBA enabled.</p>
+<p class="govuk-body-l">
+  <%= @show_count ? pluralize(enabled_count, @label) : @label %>
+  <%= enabled_count == 1 ? "has" : "have" %> CBA enabled.
+</p>
 
 <% if valid_count.positive? %>
   <%= render_cba_tag("Valid", "green") %>

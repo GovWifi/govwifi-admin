@@ -2,16 +2,23 @@
 
 module Dashboard
   class CbaHealthComponent < ViewComponent::Base
-    def initialize(metrics:, link_text: "Review CBA organisations", link_href: nil, link_no_visited: false)
+    def initialize(metrics:, link_text: "Review CBA organisations", link_href: nil, link_no_visited: false, heading_id: nil, label: "organisations", show_count: true)
       super()
       @metrics = metrics
       @link_text = link_text
       @link_href = link_href
       @link_no_visited = link_no_visited
+      @heading_id = heading_id
+      @label = label
+      @show_count = show_count
     end
 
     def enabled_count
-      @metrics.cba_enabled_organisations_count
+      if @metrics.respond_to?(:cba_enabled?)
+        @metrics.cba_enabled? ? 1 : 0
+      else
+        @metrics.cba_enabled_organisations_count
+      end
     end
 
     def valid_count

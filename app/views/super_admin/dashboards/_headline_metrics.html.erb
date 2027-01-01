@@ -108,11 +108,18 @@
       link_text: "Search WiFi user details",
     ) %>
 
+  </div>
+</section>
+
+<section class="govuk-!-margin-top-7 govuk-!-margin-bottom-7" aria-labelledby="super-admin-cba-heading">
+  <div class="dashboard-cba-board">
     <%= render Dashboard::CbaHealthComponent.new(
       metrics: metrics,
+      heading_id: "super-admin-cba-heading",
       link_text: "Review CBA organisations",
       link_href: super_admin_organisations_path(sort: "cba_enabled", direction: "desc"),
       link_no_visited: true,
+      label: "organisation",
     ) %>
   </div>
 </section>

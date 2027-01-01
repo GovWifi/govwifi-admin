@@ -41,11 +41,15 @@
   <%= govuk_summary_list(card: { title: "Reach (last 7 days)" }) do |summary_list|
     summary_list.with_row do |row|
       row.with_key(text: "Unique usernames (MSCHAP)")
-      row.with_value(text: number_with_delimiter(metrics.unique_users_7d))
+      row.with_value do
+        content_tag(:span, number_with_delimiter(metrics.unique_users_7d), class: "govuk-!-font-weight-bold")
+      end
     end
     summary_list.with_row do |row|
       row.with_key(text: "Unique devices (MAC addresses)")
-      row.with_value(text: number_with_delimiter(metrics.unique_devices_7d))
+      row.with_value do
+        content_tag(:span, number_with_delimiter(metrics.unique_devices_7d), class: "govuk-!-font-weight-bold")
+      end
     end
     if metrics.cba_enabled?
       summary_list.with_row do |row|

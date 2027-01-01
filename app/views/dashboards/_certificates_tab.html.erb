@@ -57,7 +57,9 @@
     end
     summary_list.with_row do |row|
       row.with_key(text: "Missing parent chain")
-      row.with_value(text: metrics.orphaned_certificates.size.to_s)
+      row.with_value do
+        content_tag(:span, metrics.orphaned_certificates.size.to_s, class: "govuk-!-font-weight-bold")
+      end
     end
   end %>
 

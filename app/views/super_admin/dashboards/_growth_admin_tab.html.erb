@@ -22,7 +22,9 @@
 
   summary_list.with_row do |row|
     row.with_key(text: "Organisations added month-to-date")
-    row.with_value(text: number_with_delimiter(metrics.organisations_added_mtd_count))
+    row.with_value do
+      content_tag(:span, number_with_delimiter(metrics.organisations_added_mtd_count), class: "govuk-!-font-weight-bold")
+    end
   end
 
   summary_list.with_row do |row|
@@ -71,11 +73,15 @@ end %>
     <%= govuk_summary_list do |summary_list|
       summary_list.with_row do |row|
         row.with_key(text: "Email")
-        row.with_value(text: number_with_delimiter(metrics.wifi_user_signups_30d.email))
+        row.with_value do
+          content_tag(:span, number_with_delimiter(metrics.wifi_user_signups_30d.email), class: "govuk-!-font-weight-bold")
+        end
       end
       summary_list.with_row do |row|
         row.with_key(text: "SMS")
-        row.with_value(text: number_with_delimiter(metrics.wifi_user_signups_30d.sms))
+        row.with_value do
+          content_tag(:span, number_with_delimiter(metrics.wifi_user_signups_30d.sms), class: "govuk-!-font-weight-bold")
+        end
       end
     end %>
   </div>
@@ -85,15 +91,21 @@ end %>
     <%= govuk_summary_list do |summary_list|
       summary_list.with_row do |row|
         row.with_key(text: "Total confirmed users")
-        row.with_value(text: number_with_delimiter(metrics.confirmed_users_count))
+        row.with_value do
+          content_tag(:span, number_with_delimiter(metrics.confirmed_users_count), class: "govuk-!-font-weight-bold")
+        end
       end
       summary_list.with_row do |row|
         row.with_key(text: "Super administrators")
-        row.with_value(text: number_with_delimiter(metrics.super_admins_count))
+        row.with_value do
+          content_tag(:span, number_with_delimiter(metrics.super_admins_count), class: "govuk-!-font-weight-bold")
+        end
       end
       summary_list.with_row do |row|
         row.with_key(text: "Pending invites")
-        row.with_value(text: number_with_delimiter(metrics.pending_invitations_count))
+        row.with_value do
+          content_tag(:span, number_with_delimiter(metrics.pending_invitations_count), class: "govuk-!-font-weight-bold")
+        end
       end
     end %>
   </div>

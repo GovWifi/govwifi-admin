@@ -9,13 +9,13 @@ where this session left off, without re-deriving the state.
 
 ## 1. What was committed (in order)
 
-| Commit | Short subject | Contents |
-| ------ | ------------- | -------- |
-| `b0503e79` | super-admin: extract controller auth into `SuperAdmin::BaseController` | Deleted `SuperAdminController`; added `SuperAdmin::BaseController` (skips no-org redirect + `authorise_admin`); repointed every sub-controller (allowlists, locations, locations/map, organisations, users, wifi_admin_searches, wifi_user_searches, current_organisation) at the new base. |
-| `5b7c7d49` | super-admin: add platform dashboard page and navigation links | `SuperAdmin::DashboardsController` + `show.html.erb`; 9 tab partials (`_activity_tab`, `_attention_needed`, `_certificates_tab`, `_diagnostics`, `_growth_admin_tab`, `_headline_metrics`, `_locations_ips_tab`, `_organisation_hygiene_tab`); `SuperAdmin::DashboardMetrics`; `SuperAdmin::DashboardsHelper`; route `resource :dashboard`; `ApplicationController` whitelist; sidebar + sub-nav "Dashboard" links; feature spec. |
-| `add06180` | dashboard: wrap tab lists so they no longer wrap on narrow screens | Network-admin `dashboards/show.html.erb` tabs nested in `.dashboard-tabs-wrapper`; attention-section spacing; shared `.dashboard-tabs-wrapper` CSS in `dashboard.scss` (also fixes the super-admin dashboard tabs). |
-| `aef8a6b2` | cba: redesign certificate health board to GOV.UK components | `Dashboard::CbaHealthComponent` (`{rb,html.erb}`) + its component spec. Replaces the ad-hoc CBA strip with `govuk-tag` badges + `govuk-inset-text` status. |
-| `66a6a2c9` | test: modernise `side_nav_spec` link-clicking | Capybara DSL tweak (`link_el.click` / `link_el.text`). |
+| Commit     | Short subject                                                          | Contents                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `b0503e79` | super-admin: extract controller auth into `SuperAdmin::BaseController` | Deleted `SuperAdminController`; added `SuperAdmin::BaseController` (skips no-org redirect + `authorise_admin`); repointed every sub-controller (allowlists, locations, locations/map, organisations, users, wifi_admin_searches, wifi_user_searches, current_organisation) at the new base.                                                                                                                                       |
+| `5b7c7d49` | super-admin: add platform dashboard page and navigation links          | `SuperAdmin::DashboardsController` + `show.html.erb`; 9 tab partials (`_activity_tab`, `_attention_needed`, `_certificates_tab`, `_diagnostics`, `_growth_admin_tab`, `_headline_metrics`, `_locations_ips_tab`, `_organisation_hygiene_tab`); `SuperAdmin::DashboardMetrics`; `SuperAdmin::DashboardsHelper`; route `resource :dashboard`; `ApplicationController` whitelist; sidebar + sub-nav "Dashboard" links; feature spec. |
+| `add06180` | dashboard: wrap tab lists so they no longer wrap on narrow screens     | Network-admin `dashboards/show.html.erb` tabs nested in `.dashboard-tabs-wrapper`; attention-section spacing; shared `.dashboard-tabs-wrapper` CSS in `dashboard.scss` (also fixes the super-admin dashboard tabs).                                                                                                                                                                                                               |
+| `aef8a6b2` | cba: redesign certificate health board to GOV.UK components            | `Dashboard::CbaHealthComponent` (`{rb,html.erb}`) + its component spec. Replaces the ad-hoc CBA strip with `govuk-tag` badges + `govuk-inset-text` status.                                                                                                                                                                                                                                                                        |
+| `66a6a2c9` | test: modernise `side_nav_spec` link-clicking                          | Capybara DSL tweak (`link_el.click` / `link_el.text`).                                                                                                                                                                                                                                                                                                                                                                            |
 
 All 5 commits are **clean**: rubocop (469 files), erb_lint, stylelint, and
 prettier all pass. The working tree is clean.
@@ -35,21 +35,21 @@ They exist on `origin/feature/dashboard` itself (verified by stashing all
 uncommitted changes back to the base commit — the same specs still fail). They
 are all data/seed-state issues, not code bugs:
 
-| Spec | Why it fails |
-| ---- | ------------ |
-| `spec/features/authentication/set_up_two_factor_authentication_spec.rb` (18) | Test org's MOU is unsigned → redirected to `/settings/initial` instead of the 2FA setup page. |
-| `spec/features/invites/invite_user_to_their_first_organisation_spec.rb` (2) | Invited-user acceptance flow depends on seeded acceptance state. |
-| `spec/features/invites/invite_user_to_their_second_organisation_spec.rb` (2) | Same. |
-| `spec/features/registration/sign_up_as_an_organisation_spec.rb` (4) | Org sign-up flow depends on seeded state. |
-| `spec/models/user_spec.rb` (1) | `need_two_factor_authentication?` returns false for the test admin (2FA not configured in test data). |
-| `spec/use_cases/reset_smoke_test_users_spec.rb` (2) | Expects specific smoke-test site ids not present in the test DB. |
+| Spec                                                                         | Why it fails                                                                                          |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `spec/features/authentication/set_up_two_factor_authentication_spec.rb` (18) | Test org's MOU is unsigned → redirected to `/settings/initial` instead of the 2FA setup page.         |
+| `spec/features/invites/invite_user_to_their_first_organisation_spec.rb` (2)  | Invited-user acceptance flow depends on seeded acceptance state.                                      |
+| `spec/features/invites/invite_user_to_their_second_organisation_spec.rb` (2) | Same.                                                                                                 |
+| `spec/features/registration/sign_up_as_an_organisation_spec.rb` (4)          | Org sign-up flow depends on seeded state.                                                             |
+| `spec/models/user_spec.rb` (1)                                               | `need_two_factor_authentication?` returns false for the test admin (2FA not configured in test data). |
+| `spec/use_cases/reset_smoke_test_users_spec.rb` (2)                          | Expects specific smoke-test site ids not present in the test DB.                                      |
 
 **All dashboard-related specs pass:** `spec/components/dashboard/cba_health_component_spec.rb`,
 `spec/features/super_admin/dashboard/view_super_admin_dashboard_spec.rb`,
 `spec/features/dashboard/view_network_admin_dashboard_spec.rb`, and
 `spec/features/side_nav_spec.rb` together = **201 examples, 0 failures.**
 
-> If you get a *clean* `1443 examples, 0 failures`, great — that means the test
+> If you get a _clean_ `1443 examples, 0 failures`, great — that means the test
 > DB has the expected seeded state (MOU signed for the demo org, etc.). If you
 > see the 29 failures, it's the DB seed, not the code.
 
@@ -94,9 +94,9 @@ docker exec govwifi-admin-app-1 env DB_HOST=db DB_USER=root DB_PASS=root RACK_EN
     uses the real `govuk_summary_list`/`govuk_tag` because it's a plain view,
     not a component.
 - **GOV.UK colours only.** Valid palette: `red, yellow, green, blue, dark-blue,
-  light-blue, purple, black, dark-grey, mid-grey, light-grey, white,
-  light-purple, bright-purple, pink, light-pink, orange, brown, light-green,
-  turquoise`. **Not valid:** `dark-green`, `dark-orange`, `light-orange`,
+light-blue, purple, black, dark-grey, mid-grey, light-grey, white,
+light-purple, bright-purple, pink, light-pink, orange, brown, light-green,
+turquoise`. **Not valid:** `dark-green`, `dark-orange`, `light-orange`,
   `light-red`.
 - **CBA board layout:** state rows render only when count > 0; the all-clear
   state renders as a green `govuk-tag`; issues/warnings render as
@@ -122,7 +122,7 @@ docker exec govwifi-admin-app-1 env DB_HOST=db DB_USER=root DB_PASS=root RACK_EN
    polish could be spacing/typography tweaks (all via GOV.UK modifier classes in
    `dashboard.scss`, no new CSS).
 4. **Super-admin dashboard** — `SuperAdmin::DashboardMetrics` (`app/models/
-   super_admin/dashboard_metrics.rb`, ~830 lines) is the metrics aggregator. If
+super_admin/dashboard_metrics.rb`, ~830 lines) is the metrics aggregator. If
    you extend it, keep the Admin-DB / Read-Replica batching pattern used there.
 5. **Anything new** should follow the same "data via locals, GOV.UK components,
    lint-clean" contract. Commit in small, single-purpose groups and push to

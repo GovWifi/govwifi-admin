@@ -86,15 +86,21 @@ end %>
   end
   summary_list.with_row do |row|
     row.with_key(text: "Manage locations")
-    row.with_value(text: metrics.location_managers.size.to_s)
+    row.with_value do
+      content_tag(:span, metrics.location_managers.size.to_s, class: "govuk-!-font-weight-bold")
+    end
   end
   summary_list.with_row do |row|
     row.with_key(text: "View only")
-    row.with_value(text: metrics.view_only_members.size.to_s)
+    row.with_value do
+      content_tag(:span, metrics.view_only_members.size.to_s, class: "govuk-!-font-weight-bold")
+    end
   end
   summary_list.with_row do |row|
     row.with_key(text: "Pending invitations")
-    row.with_value(text: metrics.pending_memberships.size.to_s)
+    row.with_value do
+      content_tag(:span, metrics.pending_memberships.size.to_s, class: "govuk-!-font-weight-bold")
+    end
   end
 end %>
 

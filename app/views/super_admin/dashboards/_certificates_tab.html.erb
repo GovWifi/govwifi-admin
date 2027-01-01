@@ -15,7 +15,9 @@
 
   summary_list.with_row do |row|
     row.with_key(text: "Total uploaded certificates")
-    row.with_value(text: number_with_delimiter(metrics.certificates_count))
+    row.with_value do
+      content_tag(:span, number_with_delimiter(metrics.certificates_count), class: "govuk-!-font-weight-bold")
+    end
   end
 
   summary_list.with_row do |row|
@@ -60,7 +62,9 @@
 
   summary_list.with_row do |row|
     row.with_key(text: "Not yet valid")
-    row.with_value(text: number_with_delimiter(metrics.not_yet_valid_certificates.size))
+    row.with_value do
+      content_tag(:span, number_with_delimiter(metrics.not_yet_valid_certificates.size), class: "govuk-!-font-weight-bold")
+    end
   end
 
   summary_list.with_row do |row|

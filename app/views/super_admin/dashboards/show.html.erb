@@ -13,13 +13,18 @@
   </div>
 
   <% if current_organisation.present? %>
-    <%= govuk_inset_text do %>
-      <p class="govuk-body-s govuk-!-margin-bottom-0">
-        Showing platform-wide metrics across all <strong><%= number_with_delimiter(metrics.organisations_count) %></strong> organisations.
+    <div class="dashboard-assumed-organisation-bar" role="region" aria-label="Assumed organisation">
+      <div class="dashboard-assumed-organisation-bar__title">
+        <%= govuk_tag(text: "Assumed", colour: "purple") %>
+        <span class="govuk-body-s govuk-!-font-weight-bold govuk-!-margin-bottom-0">
+          Showing platform-wide metrics across all <strong><%= number_with_delimiter(metrics.organisations_count) %></strong> organisations.
+        </span>
+      </div>
+      <p class="govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0 text-dark-grey">
         You have currently assumed membership of <strong><%= current_organisation.display_name %></strong> —
         <%= govuk_link_to "view #{current_organisation.display_name} dashboard", dashboard_path, no_visited_state: true %>.
       </p>
-    <% end %>
+    </div>
   <% end %>
 
   <%= render "headline_metrics", metrics: metrics %>

@@ -54,7 +54,9 @@
 
   summary_list.with_row do |row|
     row.with_key(text: "Locations with active IPs but zero traffic")
-    row.with_value(text: number_with_delimiter(metrics.locations_with_ips_but_no_traffic.size))
+    row.with_value do
+      content_tag(:span, number_with_delimiter(metrics.locations_with_ips_but_no_traffic.size), class: "govuk-!-font-weight-bold")
+    end
   end
 
   summary_list.with_row do |row|

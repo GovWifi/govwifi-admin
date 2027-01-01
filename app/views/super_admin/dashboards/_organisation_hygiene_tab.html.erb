@@ -49,7 +49,9 @@
 
   summary_list.with_row do |row|
     row.with_key(text: "Pending MOU nominations")
-    row.with_value(text: number_with_delimiter(metrics.pending_nominations_count))
+    row.with_value do
+      content_tag(:span, number_with_delimiter(metrics.pending_nominations_count), class: "govuk-!-font-weight-bold")
+    end
   end
 
   summary_list.with_row do |row|
@@ -68,7 +70,9 @@
 
   summary_list.with_row do |row|
     row.with_key(text: "No active administrator (#{SuperAdmin::DashboardMetrics::NO_ACTIVE_ADMIN_DAYS}+ days)")
-    row.with_value(text: number_with_delimiter(metrics.organisations_with_no_active_admins.size))
+    row.with_value do
+      content_tag(:span, number_with_delimiter(metrics.organisations_with_no_active_admins.size), class: "govuk-!-font-weight-bold")
+    end
   end
 
   summary_list.with_row do |row|
